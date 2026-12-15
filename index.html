@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACPL Season 6 - Live Scores</title>
+<meta name="claude:search" content="A mobile match centre for the ACPL Season 6 cricket tournament held 8-10 January with separate Men's and Women's tabs. It has a countdown to the start, a welcome screen with confetti once the tournament begins, upcoming match cards with times that open the live scorecard on CricHeroes, a docs menu with the rule book and teams, and background music. Green and gold, floodlit ground photo background.">
+<style>
+:root{--bg:#0b120e;--card:#fff;--ink:#14231a;--mute:#5d6e63;--accent:#0f7a3d;--line:#dbe4dd;--live:#d7263d}
+@media (prefers-color-scheme:dark){:root{--card:#17211b;--ink:#eef4ef;--mute:#9bb0a2;--accent:#3ecf7a;--line:#2a3a30;--live:#ff5a6e}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg) url(bg.jpg) center top/cover fixed no-repeat}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,12,9,.55),rgba(6,12,9,.82));z-index:-1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+/* moving banners */
+.tick{overflow:hidden;white-space:nowrap;background:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:9px 0;letter-spacing:.02em}
+.tick.credit{background:rgba(0,0,0,.45);font-weight:600;font-size:11px;padding:5px 0;color:#dbe8df}
+.tr.slower{animation-duration:110s}
+.sponsec{max-width:640px;margin:0 auto 18px;padding:0}
+.sponsec h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#dbe8df;text-align:center;margin:0 0 8px;font-weight:600}
+.sponrow{overflow:hidden;white-space:nowrap;padding:4px 0}
+.sponrow .tk{display:inline-flex;gap:10px;padding-right:10px;animation:marq 40s linear infinite}
+.sponrow .tk span{display:inline-flex;gap:10px}
+.sponrow img{height:40px;width:auto;border-radius:8px;display:block;background:#fff}
+.sponrow a{display:block}
+@media(max-width:600px){.tick{font-size:12px;padding:6px 0}}
+.tick.bot{margin-bottom:70px}
+.tr{display:inline-block;animation:marq 38s linear infinite}
+.tr.slow{animation-duration:60s}
+@keyframes marq{to{transform:translateX(-50%)}}
+/* docs menu */
+.docsbar{padding:10px 12px 0}
+.docs{position:relative;display:inline-block}
+.docsbtn{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.docsmenu{position:absolute;left:0;top:calc(100% + 6px);min-width:230px;background:rgba(8,16,11,.94);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:6px;z-index:20}
+.ditem{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;color:#fff;text-decoration:none;background:transparent;border:0;font:inherit;font-size:15px;padding:11px 10px;border-radius:8px;cursor:pointer}
+.ditem:hover,.team:hover{background:rgba(255,255,255,.1)}
+.teamlist{padding:2px 0 4px 12px}
+.team{display:block;color:#e3eee7;text-decoration:none;font-size:14px;padding:9px 10px;border-radius:8px}
+.team.off{color:#9bb0a2;cursor:default}
+/* header + logo */
+.logo-wrap{position:relative;width:200px;max-width:60%;aspect-ratio:1/1;margin:0 auto 10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.logo-wrap img{position:absolute;inset:0;width:100%;height:100%}
+.logo-wrap .gold{transform-origin:49.76% 50.08%;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+header{padding:14px 16px 8px;max-width:640px;margin:0 auto;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+h1{font-size:24px;margin:0 0 4px;text-align:center}
+.sub{color:#dbe8df;font-size:14px;margin:0;text-align:center}
+/* countdown */
+.cd{max-width:640px;margin:14px auto 0;padding:0 16px}
+.cd-in{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px;text-align:center}
+.cd-t{font-size:13px;color:#dbe8df;margin:0 0 8px}
+.cd-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cd-g div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 0}
+.cd-g b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.cd-g span{font-size:11px;color:#cfdcd3;text-transform:uppercase;letter-spacing:.05em}
+/* tabs, days */
+.tabs{display:flex;gap:8px;max-width:640px;margin:12px auto 0;padding:0 16px}
+.tab{flex:1;padding:11px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font:inherit;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.tabs{flex-wrap:wrap;justify-content:center}
+.tab{flex:1 1 40%}
+.tab.kids{flex:0 1 50%}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.days{display:flex;gap:8px;max-width:640px;margin:10px auto 0;padding:0 16px;overflow-x:auto}
+.day{white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#e3eee7;font:inherit;font-size:13px;cursor:pointer}
+.day[aria-selected=true]{color:#fff;border-color:#fff;font-weight:600}
+/* matches */
+.sec{max-width:640px;margin:18px auto 0;padding:0 16px;font-size:20px;display:flex;align-items:center;gap:10px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cnt{font-size:13px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;text-shadow:none}
+.curwrap{max-width:640px;margin:10px auto 0;padding:0 16px}
+main{max-width:640px;margin:10px auto 40px;padding:0 16px}
+.match{display:block;text-decoration:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12px;margin-bottom:8px;gap:8px}
+.chip{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--line);color:var(--mute)}
+.chip.live{background:var(--live);color:#fff}
+.chip.done{background:var(--mute);color:#fff}
+.teams{font-size:18px;font-weight:700;margin:0 0 4px}
+.vs{color:var(--mute);font-weight:400;font-size:14px;padding:0 6px}
+.when{color:var(--mute);font-size:13px;margin:0 0 10px}
+.score{font-size:15px;font-weight:700;color:var(--live);margin:0 0 10px}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--accent);color:#fff;font-weight:600;padding:12px;border-radius:10px}
+.btn.off{background:var(--line);color:var(--mute)}
+.empty{text-align:center;color:#dbe8df;padding:40px 0}
+/* past season */
+.past{max-width:640px;margin:0 auto 40px;padding:0 16px}
+.past h2{font-size:20px;margin:8px 0 4px;text-shadow:0 1px 6px rgba(0,0,0,.6);padding-top:18px;border-top:1px solid rgba(255,255,255,.3)}
+.past .psub{color:#dbe8df;font-size:13px;margin:0 0 12px}
+.res{font-size:14px;font-weight:600;margin:0 0 12px}
+.note{color:#cfdcd3;font-size:12px;text-align:center;margin:20px 16px 8px}
+/* music */
+.sndbox{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.65);border-radius:999px;padding:6px 8px 6px 6px}
+.snd{border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:6px 8px;cursor:pointer}
+.vol{width:90px;accent-color:#3ecf7a;cursor:pointer}
+/* popups */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{position:relative;background:#0e1812;border:1px solid rgba(255,255,255,.2);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.sheet h3{margin:0 0 14px;font-size:19px;padding-right:34px}
+.sheet.pic{padding:0;background:#fff;max-width:440px}
+.sheet.pic h3{display:none}
+.sheet.pic img{display:block;width:100%;height:auto}
+.x{position:absolute;right:10px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.fx-tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.fx-tabs button,.fx-f button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;cursor:pointer}
+.fx-tabs button.on,.fx-f button.on{background:#d9a93b;color:#111;border-color:#d9a93b}
+.fx-f{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.fxr{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+.fxr .t{color:#f1d48a;font-weight:700;font-size:12.5px;grid-row:span 2}
+.fxr .m{font-weight:600}.fxr small{color:#b9c9bf;font-size:11.5px}
+.fxr.c{opacity:.8;font-style:italic}
+.fxn{color:#b9c9bf;font-size:11.5px;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.spon{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;padding:10px;background:#fff;border-radius:12px;text-decoration:none;color:#14231a;font-weight:700;text-align:center}
+.spon img{max-width:100%;max-height:100%;object-fit:contain}
+.mem{text-align:center;font-size:14px}
+.mem img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.mem small{color:#9bb0a2;display:block}
+.pmsg{color:#cfdcd3;font-size:14px;margin:0}
+/* welcome screen */
+.welcome{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(15,70,40,1),rgba(4,12,8,1))}
+.welcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wbox{position:relative;z-index:2;text-align:center;max-width:420px;width:100%}
+.wlogo{position:relative;width:170px;aspect-ratio:1/1;margin:0 auto 18px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.wlogo img{position:absolute;inset:0;width:100%;height:100%}
+.wlogo .gold{transform-origin:49.76% 50.08%;animation:spin 14s linear infinite}
+.rib{position:relative;isolation:isolate;display:inline-block;background:linear-gradient(180deg,#e0344b,#b61c33);color:#fff;font-weight:800;font-size:19px;letter-spacing:.02em;padding:12px 26px;margin:0 22px;box-shadow:0 6px 14px rgba(0,0,0,.45);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.rib::before,.rib::after{content:"";position:absolute;top:12px;width:34px;height:100%;background:#8e1426;z-index:-1}
+.rib::before{left:-22px;clip-path:polygon(100% 0,0 0,28% 50%,0 100%,100% 100%)}
+.rib::after{right:-22px;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%)}
+.big{font-size:44px;font-weight:900;line-height:1.05;margin:20px 0 6px;background:linear-gradient(180deg,#fff3b0,#ffc83d 55%,#e09b12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));animation:pop .8s .25s cubic-bezier(.2,1.4,.4,1) both}
+.wsub{color:#dbe8df;font-size:15px;margin:0 0 22px}
+.go{border:0;background:#ffc83d;color:#3a2800;font:inherit;font-weight:800;font-size:17px;padding:13px 30px;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.popper{position:absolute;bottom:14px;font-size:54px;z-index:2;animation:shake 1.2s ease-in-out 3}
+.popper.l{left:14px;transform:scaleX(-1)}
+.popper.r{right:14px}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{rotate:0deg}25%{rotate:-12deg}75%{rotate:12deg}}
+</style>
+
+<div class="tick" aria-label="Khushiyo Ka Mauka Aaya Hai, ACPL Season 6 Aaya Hai"><div class="tr"></div></div>
+
+<div class="docsbar"><div class="docs">
+  <button class="docsbtn" id="docsBtn" type="button" aria-expanded="false" aria-haspopup="true">ACPL <span>&#9662;</span></button>
+  <div class="docsmenu" id="docsMenu" hidden>
+    <a class="ditem" href="https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic" target="_blank" rel="noopener">Rule book</a>
+    <button class="ditem" id="teamsBtn" type="button" aria-expanded="false"><span id="teamsTitle">Teams 2027</span> <span id="teamsChev">&#9662;</span></button>
+    <div class="teamlist" id="teamList" hidden></div>
+    <button class="ditem" type="button" data-open="fixtures">Fixtures</button>
+    <button class="ditem" type="button" data-open="sponsors">Our Sponsors</button>
+    <button class="ditem" type="button" data-open="syndicate">ACPL Syndicate</button>
+    <button class="ditem" type="button" data-open="chairman">Chairman Talks</button>
+  </div>
+</div></div>
+
+<header>
+  <div class="logo-wrap"><img class="gold" src="acpl-gold.webp" alt=""><img class="badge" src="acpl-badge.webp" alt="Arcus Cricket Premier League logo"></div>
+  <h1>ACPL Season 6</h1>
+  <p class="sub">8-10 January &middot; <a href="https://share.google/8ekIvJi4AABm28QRf" target="_blank" rel="noopener" style="color:#f1d48a;font-weight:700">&#128205; Fit &amp; Focus</a></p>
+</header>
+
+<div class="cd" id="cdwrap"><div class="cd-in" id="cd"></div></div>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="days" id="days"></div>
+<h2 class="sec">Upcoming matches <span class="cnt" id="cnt"></span></h2>
+<div class="curwrap" id="curwrap" hidden><a class="btn" id="curlink" href="#" target="_blank" rel="noopener">View all ACPL Season 6 matches on CricHeroes</a></div>
+<main id="list"></main>
+
+<section class="past" id="past">
+  <h2>ACPL Season 5</h2>
+  <p class="psub">Results and scores from the previous season</p>
+  <a class="btn" id="pastlink" style="margin-bottom:12px" href="https://chshare.link/tournament/otzs2W" target="_blank" rel="noopener">View ACPL Season 5 (Men's) on CricHeroes</a>
+  <div id="plist"></div>
+</section>
+
+<section class="sponsec" id="sponsec" aria-label="Our sponsors"><h3>Our Sponsors</h3><div class="sponrow"><div class="tk" id="sponTk"></div></div></section>
+
+<div class="sndbox" id="sndbox"><button class="snd" id="snd" type="button">&#9835; Tap for music</button><input class="vol" id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"></div>
+
+<p class="note">Scores are shown live on CricHeroes. Opens in the CricHeroes site or app.</p>
+<div class="tick credit" aria-label="Copyright AD 02"><div class="tr slower" data-u="&copy; AD 02 &#10022; " data-n="10"></div></div>
+<div class="tick bot" aria-hidden="true"><div class="tr"></div></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="sheet" id="sheet"><button class="x" id="mx" type="button" aria-label="Close">&times;</button><h3 id="mt"></h3><div id="mb"></div></div></div>
+
+<div class="welcome" id="welcome" hidden role="dialog" aria-label="Welcome to ACPL Season 6">
+  <canvas id="confetti"></canvas>
+  <div class="popper l" aria-hidden="true">&#127881;</div>
+  <div class="popper r" aria-hidden="true">&#127881;</div>
+  <div class="wbox">
+    <div class="wlogo"><img class="gold" src="acpl-gold.webp" alt=""><img src="acpl-badge.webp" alt="ACPL logo"></div>
+    <div class="rib">Khushiyo Ka Din Aaya Hai</div>
+    <div class="big">ACPL<br>Aaya Hai!</div>
+    <p class="wsub">Season 6 &middot; 8-10 January</p>
+    <button class="go" id="go" type="button">Let's Play &#127951;</button>
+  </div>
+</div>
+
+<script>
+// ---------- DATA: edit these lines to update the page ----------
+// Matches. Fields: cat ("Gents"/"Ladies"), day (8, 9 or 10), a, b (teams), time (text), start (optional, e.g. "2027-01-08T09:00:00+05:30"),
+// ground, link (CricHeroes match link), score (optional live score text), status (optional: "live" or "done").
+var MATCHES=[
+ {cat:"Gents",day:8,a:"Vikings",b:"Mavericks",time:"Time to be confirmed",ground:"Ground to be confirmed",link:"https://chshare.link/scorecard/ebHMrl"}
+];
+// Teams in the ACPL Docs menu. Add link:"https://..." to a team and the name becomes a link to its team page.
+var TEAMS={
+ Gents:[{n:"Royal Challengers"},{n:"Strikers"},{n:"Royal Warriors"},{n:"Mavericks"},{n:"Vikings"},{n:"Phoenix"}],
+ Ladies:[{n:"Golden Falcons"},{n:"Arcus Sheroes"},{n:"Valarie's"}],
+ Kids:[{n:"Pitch Breakers"},{n:"Arcus Dynamites"},{n:"Arcus Avengers"}]
+};
+// Current season (ACPL Season 6) tournament links shown above the upcoming matches. Leave "" for none.
+var CURRENT={Gents:"",Ladies:"",Kids:""};
+// Our Sponsors popup. Add a line per sponsor: n (name), logo (image file), url (their website). Tapping the logo opens the website.
+var SPONSORS=[
+ {n:"Beyond Borders Hospitality",logo:"sponsor-1.webp",url:""},
+ {n:"Ahaar Mantra",logo:"sponsor-2.webp",url:""},
+ {n:"SHK Kitchens & Wardrobes",logo:"sponsor-3.webp",url:""},
+ {n:"SH Development Academy's",logo:"sponsor-4.webp",url:""},
+ {n:"Rayora / Elevate",logo:"sponsor-5.webp",url:""}
+];
+// ACPL Syndicate popup. Photos for now are placeholders.
+var SYNDICATE=[
+ {n:"Syndicate member 1",role:"Photo coming soon",photo:"syndicate-1.jpg"},
+ {n:"Syndicate member 2",role:"Photo coming soon",photo:"syndicate-1.jpg"},
+ {n:"Syndicate member 3",role:"Photo coming soon",photo:"syndicate-1.jpg"},
+ {n:"Syndicate member 4",role:"Photo coming soon",photo:"syndicate-1.jpg"}
+];
+// Chairman Talks popup image (placeholder for now)
+var CHAIRMAN={img:"chairman.webp",alt:"Chairman talks"};
+// Past season (ACPL Season 5) tournament links
+var PAST={Gents:"https://chshare.link/tournament/otzs2W",Ladies:"https://chshare.link/tournament/bonbTm",Kids:"https://chshare.link/tournament/fnORs2"};
+// Season 5 matches: a, b, date, result, link
+var ARCHIVE=[];
+// Countdown target: 8 Jan 2027, 12:00 am India time
+var START=new Date("2027-01-08T00:00:00+05:30").getTime();
+// ----------------------------------------------------------------
+
+var LABEL={Gents:"Men's",Ladies:"Women's",Kids:"Kids'"},DAYS={8:"Fri 8 Jan",9:"Sat 9 Jan",10:"Sun 10 Jan"};
+var cat="Gents",day=0;
+var tabs=document.getElementById("tabs"),daysEl=document.getElementById("days"),list=document.getElementById("list");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+function status(m){
+  if(m.status)return m.status;
+  if(m.start&&Date.now()>=new Date(m.start).getTime())return "live";
+  return "upcoming";
+}
+function clock(m){
+  if(m.start){try{return new Date(m.start).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})}catch(e){}}
+  return m.time||"Time to be confirmed";
+}
+function sorted(rows){
+  return rows.slice().sort(function(x,y){
+    var a=x.start?new Date(x.start).getTime():x.day*1e9,b=y.start?new Date(y.start).getTime():y.day*1e9;
+    return a-b});
+}
+
+function buildTeams(){
+  var tl=document.getElementById("teamList");tl.innerHTML="";
+  document.getElementById("teamsTitle").textContent="Teams 2027 ("+LABEL[cat]+")";
+  (TEAMS[cat]||[]).forEach(function(t){
+    var a=el(t.link?"a":"span","team"+(t.link?"":" off"),t.n+(t.link?"":" (link coming soon)"));
+    if(t.link){a.href=t.link;a.target="_blank";a.rel="noopener"}
+    tl.appendChild(a)});
+}
+
+function render(){
+  tabs.innerHTML="";daysEl.innerHTML="";list.innerHTML="";
+  buildTeams();
+  var cw=document.getElementById("curwrap"),cl=document.getElementById("curlink");
+  cw.hidden=!CURRENT[cat];if(CURRENT[cat]){cl.href=CURRENT[cat];cl.textContent="View all ACPL Season 6 ("+LABEL[cat]+") matches on CricHeroes"}
+  var pl0=document.getElementById("pastlink");
+  if(pl0){pl0.href=PAST[cat];pl0.textContent="View ACPL Season 5 ("+LABEL[cat]+") on CricHeroes"}
+  ["Gents","Ladies","Kids"].forEach(function(c){
+    var b=el("button","tab"+(c==="Kids"?" kids":""),LABEL[c]+" Cricket");b.setAttribute("role","tab");b.setAttribute("aria-selected",c===cat);
+    b.onclick=function(){cat=c;day=0;render()};tabs.appendChild(b)});
+  var inCat=MATCHES.filter(function(m){return m.cat===cat});
+  var up=inCat.filter(function(m){return status(m)!=="done"}).length;
+  document.getElementById("cnt").textContent=up+(up===1?" match":" matches");
+  [[0,"All days"],[8,DAYS[8]],[9,DAYS[9]],[10,DAYS[10]]].forEach(function(d){
+    var n=d[0]?inCat.filter(function(m){return m.day===d[0]}).length:inCat.length;
+    var b=el("button","day",d[1]+" ("+n+")");b.setAttribute("aria-selected",d[0]===day);
+    b.onclick=function(){day=d[0];render()};daysEl.appendChild(b)});
+  var rows=sorted(inCat.filter(function(m){return day===0||m.day===day}));
+  if(!rows.length){list.appendChild(el("div","empty","No matches added yet."));return}
+  rows.forEach(function(m){
+    var st=status(m);
+    var c=el(m.link?"a":"div","match");
+    if(m.link){c.href=m.link;c.target="_blank";c.rel="noopener"}
+    var meta=el("div","meta");
+    meta.appendChild(el("span","",DAYS[m.day]+" · "+clock(m)));
+    meta.appendChild(el("span","chip"+(st==="live"?" live":st==="done"?" done":""),st==="live"?"LIVE":st==="done"?"Completed":"Upcoming"));
+    c.appendChild(meta);
+    var t=el("p","teams",m.a);t.appendChild(el("span","vs","vs"));t.appendChild(document.createTextNode(m.b));
+    c.appendChild(t);
+    if(m.ground)c.appendChild(el("p","when",m.ground));
+    if(m.score)c.appendChild(el("p","score",m.score));
+    var label=st==="live"?"Watch live score on CricHeroes":st==="done"?"View scorecard on CricHeroes":"Match page on CricHeroes";
+    c.appendChild(el("div","btn"+(m.link?"":" off"),m.link?label:"Score link coming soon"));
+    list.appendChild(c)});
+}
+render();
+
+// Season 5 archive
+(function(){
+  var pl=document.getElementById("plist");
+  if(!ARCHIVE.length){return}
+  ARCHIVE.forEach(function(m){
+    var c=el("div","match"),meta=el("div","meta");
+    meta.appendChild(el("span","",m.date||"ACPL Season 5"));c.appendChild(meta);
+    var t=el("p","teams",m.a);t.appendChild(el("span","vs","vs"));t.appendChild(document.createTextNode(m.b));c.appendChild(t);
+    if(m.result)c.appendChild(el("p","res",m.result));
+    if(m.link){var a=el("a","btn","View scorecard on CricHeroes");a.href=m.link;a.target="_blank";a.rel="noopener";c.appendChild(a)}
+    pl.appendChild(c)});
+})();
+
+// ACPL Docs dropdown
+var dd=document.getElementById("docsMenu"),db=document.getElementById("docsBtn"),tl=document.getElementById("teamList"),tb=document.getElementById("teamsBtn");
+db.addEventListener("click",function(e){e.stopPropagation();var o=dd.hidden;dd.hidden=!o;db.setAttribute("aria-expanded",o)});
+tb.addEventListener("click",function(e){e.stopPropagation();var o=tl.hidden;tl.hidden=!o;tb.setAttribute("aria-expanded",o);document.getElementById("teamsChev").innerHTML=o?"&#9652;":"&#9662;"});
+document.addEventListener("click",function(e){if(!dd.contains(e.target)&&e.target!==db){dd.hidden=true;db.setAttribute("aria-expanded",false)}});
+
+// Moving banners (top, credit line and bottom)
+document.querySelectorAll(".tr").forEach(function(t){
+  var u=t.getAttribute("data-u")||"Khushiyo Ka Mauka Aaya Hai ✦ ACPL Season 6 Aaya Hai ✦ ",n=+(t.getAttribute("data-n")||4),g="";
+  for(var i=0;i<n;i++)g+=u;
+  t.appendChild(el("span","",g));t.appendChild(el("span","",g));
+});
+
+// ---------- Background music: one track, two copies crossfading into each other in a smooth loop ----------
+var TRACKS=["song.mp3","song.mp3"],FADE=2.5,MAXV=0.8,snd=document.getElementById("snd");
+var songs=TRACKS.map(function(s){var a=new Audio(s);a.preload="auto";a.volume=0;return a});
+var cur=0,started=false,muted=false,crossing=false;
+function ramp(a,to,secs,done){
+  var from=a.volume,t0=Date.now(),id=setInterval(function(){
+    var p=Math.min(1,(Date.now()-t0)/(secs*1000));
+    a.volume=Math.max(0,Math.min(1,from+(to-from)*p));
+    if(p>=1){clearInterval(id);if(done)done()}
+  },50);
+}
+function label(){snd.innerHTML=muted?"&#128263; Music off":"&#128266; Music on"}
+function startMusic(){
+  if(started)return;started=true;
+  var a=songs[cur];a.volume=0;
+  var p=a.play();if(p&&p.catch)p.catch(function(){started=false});
+  ramp(a,MAXV,1);label();
+  setInterval(function(){
+    var a=songs[cur];
+    if(!crossing&&a.duration&&a.currentTime>=a.duration-FADE){
+      crossing=true;
+      var n=songs[(cur+1)%songs.length];
+      n.currentTime=0;n.volume=0;
+      var q=n.play();if(q&&q.catch)q.catch(function(){});
+      ramp(a,0,FADE,function(){a.pause()});
+      ramp(n,MAXV,FADE,function(){crossing=false});
+      cur=(cur+1)%songs.length;
+    }
+  },100);
+}
+snd.addEventListener("click",function(e){
+  e.stopPropagation();
+  if(!started){startMusic();return}
+  muted=!muted;songs.forEach(function(a){a.muted=muted});label();
+});
+var box=document.getElementById("sndbox"),vr=document.getElementById("vol");
+vr.addEventListener("input",function(){
+  MAXV=vr.value/100;
+  if(!started)startMusic();
+  if(muted&&MAXV>0){muted=false;songs.forEach(function(a){a.muted=false});label()}
+  if(!crossing)songs[cur].volume=MAXV;
+});
+document.addEventListener("pointerdown",function(e){if(!box.contains(e.target))startMusic()},{once:true});
+
+// Sponsor logo strip (moving, same order as SPONSORS)
+(function(){
+  var tk=document.getElementById("sponTk");if(!SPONSORS.length){document.getElementById("sponsec").hidden=true;return}
+  for(var k=0;k<2;k++){var g=el("span","");g.setAttribute("aria-hidden",k?"true":"false");
+    SPONSORS.forEach(function(s){var i=document.createElement("img");i.src=s.logo;i.alt=s.n;i.loading="lazy";
+      if(s.url){var a=el("a","");a.href=s.url;a.target="_blank";a.rel="noopener";a.appendChild(i);g.appendChild(a)}else g.appendChild(i)});
+    tk.appendChild(g)}
+})();
+
+// ---------- Popups: Our Sponsors, ACPL Syndicate, Chairman Talks ----------
+var modal=document.getElementById("modal"),sheet=document.getElementById("sheet"),mt=document.getElementById("mt"),mb=document.getElementById("mb");
+function closeModal(){modal.hidden=true;mb.innerHTML=""}
+
+var FIXDAYS={8:"Fri 8 Jan",9:"Sat 9 Jan",10:"Sun 10 Jan"};
+var FIXTURES=[
+[8,"1:00–2:00 PM","Ceremony","Inauguration","C"],
+[8,"2:00–3:10 PM","M1","Royal Challengers vs Royal Warriors","M"],
+[8,"3:15–4:25 PM","M2","Vikings vs Strikers","M"],
+[8,"4:30–5:40 PM","M3","Phoenix vs Mavericks","M"],
+[8,"5:45–6:40 PM","W1","Sheroes vs Valkyries","W"],
+[8,"6:45–7:55 PM","M4","Vikings vs Royal Warriors","M"],
+[8,"8:00–9:10 PM","M5","Mavericks vs Strikers","M"],
+[8,"9:15–10:25 PM","M6","Royal Challengers vs Phoenix","M"],
+[8,"10:30–11:40 PM","M7","Vikings vs Mavericks","M"],
+[9,"8:00–9:10 AM","M8","Royal Warriors vs Phoenix","M"],
+[9,"9:20–10:30 AM","M9","Strikers vs Royal Challengers","M"],
+[9,"10:40–11:35 AM","W2","Valkyries vs Golden Falcons","W"],
+[9,"11:45 AM–12:55 PM","M10","Vikings vs Phoenix","M"],
+[9,"1:05–2:15 PM","M11","Royal Warriors vs Strikers","M"],
+[9,"2:25–3:20 PM","W3","Golden Falcons vs Sheroes","W"],
+[9,"3:30–4:40 PM","M12","Mavericks vs Royal Challengers","M"],
+[9,"4:50–5:45 PM","W4","Sheroes vs Valkyries","W"],
+[9,"5:55–7:05 PM","M13","Strikers vs Phoenix","M"],
+[9,"7:15–8:25 PM","M14","Vikings vs Royal Challengers","M"],
+[9,"8:35–9:30 PM","W5","Valkyries vs Golden Falcons","W"],
+[9,"9:40–10:50 PM","M15","Mavericks vs Royal Warriors","M"],
+[10,"8:00–8:55 AM","K1","Pitch Breakers vs Arcus Dynamites","K"],
+[10,"9:00–9:55 AM","K2","Arcus Dynamites vs Arcus Avengers","K"],
+[10,"10:00–10:55 AM","W6","Golden Falcons vs Sheroes","W"],
+[10,"11:00–11:55 AM","K3","Arcus Avengers vs Pitch Breakers","K"],
+[10,"12:00–12:55 PM","K4","Pitch Breakers vs Arcus Dynamites","K"],
+[10,"1:00–1:55 PM","K5","Arcus Dynamites vs Arcus Avengers","K"],
+[10,"2:00–2:55 PM","K6","Arcus Avengers vs Pitch Breakers","K"],
+[10,"3:00–4:10 PM","Q1","Men's Qualifier 1 – 1st vs 2nd","M"],
+[10,"4:15–5:25 PM","E1","Men's Eliminator 1 – 3rd vs 4th","M"],
+[10,"5:30–6:25 PM","KF","Kids' Final – Top 2 teams","K"],
+[10,"6:30–7:40 PM","Q2","Men's Qualifier 2 – Q1 loser vs E1 winner","M"],
+[10,"7:45–8:30 PM","SC1","Senior Citizens exhibition match","S"],
+[10,"8:35–9:30 PM","WF","Women's Final – Top 2 teams","W"],
+[10,"9:35–10:45 PM","MF","Men's Grand Final – Q1 winner vs Q2 winner","M"],
+[10,"10:45–11:45 PM","Ceremony","Presentation ceremony","C"]
+];
+var FXCAT={M:"Men's",W:"Women's",K:"Kids'",S:"Senior Citizens",C:"Ceremony"};
+var fxDay=8,fxCat="all";
+function renderFixtures(){
+  mb.innerHTML="";
+  var tabs=el("div","fx-tabs");
+  [8,9,10].forEach(function(d){var b=el("button","",FIXDAYS[d]);b.type="button";if(d===fxDay)b.className="on";
+    b.onclick=function(){fxDay=d;renderFixtures()};tabs.appendChild(b)});
+  mb.appendChild(tabs);
+  var f=el("div","fx-f");
+  [["all","All"],["M","Men's"],["W","Women's"],["K","Kids'"],["S","Senior"]].forEach(function(c){
+    var b=el("button","",c[1]);b.type="button";if(c[0]===fxCat)b.className="on";
+    b.onclick=function(){fxCat=c[0];renderFixtures()};f.appendChild(b)});
+  mb.appendChild(f);
+  var n=0;
+  FIXTURES.forEach(function(x){
+    if(x[0]!==fxDay)return;
+    if(fxCat!=="all"&&(x[4]!==fxCat))return;
+    n++;var r=el("div","fxr"+(x[4]==="C"?" c":""));
+    r.appendChild(el("span","t",x[1]));r.appendChild(el("span","m",x[3]));
+    r.appendChild(el("small","",x[2]+(x[4]!=="C"?" · "+FXCAT[x[4]]:"")));mb.appendChild(r)});
+  mb.appendChild(el("p","fxn","All timings IST. Schedule may change."));
+}
+function openModal(kind){
+  mb.innerHTML="";sheet.className="sheet";
+  if(kind==="sponsors"){
+    mt.textContent="Our Sponsors";
+    if(!SPONSORS.length){mb.appendChild(el("p","pmsg","Sponsors will be added here soon."))}
+    else{var g=el("div","grid");SPONSORS.forEach(function(s){
+      var a=el(s.url?"a":"div","spon");if(s.url){a.href=s.url;a.target="_blank";a.rel="noopener"}a.setAttribute("aria-label",s.n);
+      if(s.logo){var i=document.createElement("img");i.src=s.logo;i.alt=s.n;a.appendChild(i)}else a.textContent=s.n;
+      g.appendChild(a)});mb.appendChild(g)}
+  }else if(kind==="fixtures"){
+    mt.textContent="Fixtures – ACPL Season 6";renderFixtures();
+  }else if(kind==="syndicate"){
+    mt.textContent="ACPL Syndicate";
+    var g2=el("div","grid");SYNDICATE.forEach(function(m){
+      var d=el("div","mem"),i=document.createElement("img");i.src=m.photo;i.alt=m.n;d.appendChild(i);
+      d.appendChild(document.createTextNode(m.n));if(m.role)d.appendChild(el("small","",m.role));g2.appendChild(d)});
+    mb.appendChild(g2);
+  }else{
+    mt.textContent="Chairman Talks";sheet.className="sheet pic";
+    var im=document.createElement("img");im.src=CHAIRMAN.img;im.alt=CHAIRMAN.alt;mb.appendChild(im);
+  }
+  modal.hidden=false;
+}
+document.querySelectorAll("[data-open]").forEach(function(b){
+  b.addEventListener("click",function(e){e.stopPropagation();dd.hidden=true;db.setAttribute("aria-expanded",false);openModal(b.getAttribute("data-open"))})});
+document.getElementById("mx").addEventListener("click",closeModal);
+modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)closeModal()});
+
+// ---------- Welcome screen (ribbon + crackers) ----------
+var wel=document.getElementById("welcome"),shown=false;
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var cv=document.getElementById("confetti"),ctx=cv.getContext("2d"),W=0,H=0,P=[],t0=Date.now();
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener("resize",size);
+  var cols=["#ffd23f","#ff4d6d","#3ecf7a","#4cc9f0","#ffffff","#f8961e","#9b5de5"];
+  function add(x,y,vx,vy){
+    var ribbon=Math.random()<.3;
+    P.push({x:x,y:y,vx:vx,vy:vy,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:ribbon?22+Math.random()*14:6+Math.random()*7,h:ribbon?3:4+Math.random()*4,c:cols[Math.floor(Math.random()*cols.length)],f:Math.random()*6.28});
+  }
+  function burst(side,n){
+    for(var i=0;i<n;i++){
+      var a=side<0?(-85+Math.random()*50)*Math.PI/180:(-145+Math.random()*50)*Math.PI/180,s=10+Math.random()*10;
+      add(side<0?30:W-30,H-40,Math.cos(a)*s,Math.sin(a)*s);
+    }
+  }
+  burst(-1,70);burst(1,70);
+  setTimeout(function(){burst(-1,50);burst(1,50)},800);
+  setTimeout(function(){burst(-1,50);burst(1,50)},1700);
+  var rain=setInterval(function(){
+    if(Date.now()-t0>7000){clearInterval(rain);return}
+    for(var i=0;i<3;i++)add(Math.random()*W,-10,(Math.random()-.5)*2,2+Math.random()*3);
+  },120);
+  (function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=P.length-1;i>=0;i--){
+      var p=P[i];p.vy+=.22;p.vx*=.992;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.f+=.2;
+      if(p.y>H+30){P.splice(i,1);continue}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(1,Math.cos(p.f));
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    }
+    if(P.length||Date.now()-t0<7500)requestAnimationFrame(frame);
+  })();
+}
+function showWelcome(force){
+  if(shown)return;shown=true;
+  wel.hidden=false;confetti();
+  document.getElementById("go").onclick=function(){
+    wel.hidden=true;
+    if(!force){try{localStorage.setItem("acplWelcome6","1")}catch(e){}}
+    startMusic();
+  };
+}
+function maybeWelcome(){
+  var seen=false;try{seen=localStorage.getItem("acplWelcome6")==="1"}catch(e){}
+  if(!seen)showWelcome(false);
+}
+if(location.hash==="#preview-welcome")showWelcome(true);
+
+// ---------- Countdown: when it ends it is removed and the welcome screen shows once ----------
+var cd=document.getElementById("cd"),cdId;
+function tick(){
+  var s=Math.floor((START-Date.now())/1000);
+  if(s<=0){
+    clearInterval(cdId);
+    var w=document.getElementById("cdwrap");if(w)w.remove();
+    maybeWelcome();
+    return;
+  }
+  cd.innerHTML="";
+  cd.appendChild(el("p","cd-t","ACPL Season 6 starts on 8 Jan 2027"));
+  var g=el("div","cd-g"),v=[[Math.floor(s/86400),"Days"],[Math.floor(s%86400/3600),"Hours"],[Math.floor(s%3600/60),"Mins"],[s%60,"Secs"]];
+  v.forEach(function(x){var d=el("div");d.appendChild(el("b","",String(x[0]).padStart(2,"0")));d.appendChild(el("span","",x[1]));g.appendChild(d)});
+  cd.appendChild(g);
+}
+tick();cdId=setInterval(tick,1000);
+</script>
+</body>
+</html>
