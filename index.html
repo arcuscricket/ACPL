@@ -1113,7 +1113,7 @@ function seasonOpts(sel){const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,
 function seasonCatOpts(sel){return SEASON_CATS.map(c=>`<option value="${c}" ${sel===c?"selected":""}>${c}</option>`).join("")}
 function seasonsAdminHTML(unlocked){
  const tours=Array.isArray(DATA.tournaments)?DATA.tournaments:[];
- return `<h3 class="cat">🏆 CricHeroes tournament links (Seasons page)</h3>
+ return `<h3 class="cat" id="tournamentLinksPanel">🏆 CricHeroes tournament links — add link for any season</h3>
  <p class="small">Paste the CricHeroes tournament link for a season + category. Matches are fetched/synced from the link — the admin browser cannot fetch CricHeroes directly due to cross-site restrictions, so the sync runs via a Muse/GitHub update after you save the link. You can also add or delete individual matches manually below.</p>
  ${unlocked?"":'<p class="small">🔒 Unlock admin with your GitHub token below to add tournament links and matches.</p>'}
  <fieldset ${unlocked?"":"disabled"} style="border:0;padding:0;margin:0;min-width:0">
@@ -1194,7 +1194,7 @@ function wireSeasonsAdmin(unlocked){
 function renderAdmin(){
  const root=$("#adminRoot");if(!root)return;
  if(!token){
-  root.innerHTML=galleryPanelHTML(false)+seasonsAdminHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
+  root.innerHTML=seasonsAdminHTML(false)+galleryPanelHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
   <ol class="sub">
    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>.</li>
    <li>Repository access: <strong>Only select repositories → ACPL</strong>. Permissions: <strong>Contents → Read and write</strong>. Nothing else.</li>
@@ -1213,8 +1213,8 @@ function renderAdmin(){
  root.innerHTML=`
  <p class="sub">✅ Admin unlocked for <strong>${REPO}</strong>. Changes commit to GitHub and appear on the live site after Pages rebuilds (usually a minute). <button class="btn ghost" id="tokClear" type="button">Lock / forget token</button></p>
  <p class="small" id="adminStatus"></p>
- ${galleryPanelHTML(true)}
  ${seasonsAdminHTML(true)}
+ ${galleryPanelHTML(true)}
  <h3 class="cat">Add fixture manually</h3>
  <div class="row"><label>Date label<input id="fDate" placeholder="Fri 8 Jan 2027"></label><label>Time<input id="fTime" placeholder="2:00–3:10 PM"></label></div>
  <div class="row"><label>Code<input id="fCode" placeholder="M16"></label>
