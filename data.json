@@ -151,7 +151,70 @@
     5,
     6
   ],
-  "syndicate": [],
+  "syndicate": [
+    {
+      "id": "syn-amit",
+      "name": "Amit Deshmukh",
+      "role": "Chairman, ACPL 6",
+      "photo": "",
+      "photoKey": "SYND_AMIT",
+      "pos": "50% 15%"
+    },
+    {
+      "id": "syn-hrishikesh",
+      "name": "Hrishikesh Joshi",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "SYND_HRISHIKESH",
+      "pos": "50% 12%"
+    },
+    {
+      "id": "syn-gaurav",
+      "name": "Gaurav Pillai",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "SYND_GAURAV",
+      "pos": "50% 18%"
+    },
+    {
+      "id": "syn-sudarshan",
+      "name": "Sudarshan Kabra",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "SYND_SUDARSHAN",
+      "pos": "50% 22%"
+    },
+    {
+      "id": "syn-aradhya",
+      "name": "Aradhya Deshmukh",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "ARADHYA",
+      "pos": "50% 15%"
+    },
+    {
+      "id": "syn-omkar",
+      "name": "Omkar Sinha",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "OMKAR",
+      "pos": "50% 15%"
+    },
+    {
+      "id": "syn-dinesh",
+      "name": "Dinesh Patil",
+      "role": "ACPL Syndicate Member",
+      "photo": "",
+      "photoKey": "DINESH",
+      "pos": "50% 15%"
+    },
+    {
+      "id": "syn-1798054730900",
+      "name": "Sadashiv Swami",
+      "role": "ACPL Syndicate Member",
+      "photo": "media/syndicate/1798054726780-WhatsApp-Image-2026-12-24-at-1.00.58-AM.jpeg"
+    }
+  ],
   "content": {},
   "fixtureOverrides": {},
   "news": [],
