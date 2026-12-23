@@ -174,6 +174,16 @@ label{font-weight:700;font-size:14px}.row{display:grid;grid-template-columns:1fr
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
 .admin-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--bg2)}
 .admin-item img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.synd-card{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--bg2);text-align:center;transition:.3s}
+.synd-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(10,40,110,.16)}
+.synd-photo{width:100%;height:230px;border-radius:16px;object-fit:cover;border:2px solid #d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.18),0 10px 24px rgba(10,40,110,.18)}
+.synd-card h3{margin:14px 0 4px;color:var(--blue)}
+.synd-role{color:var(--muted);margin:0}
+.synd-edit{flex:1;display:grid;gap:6px}
+.synd-edit input{margin:0}
+.cms-panel{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--bg2)}
+.cms-panel summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+.cms-panel textarea{width:100%}
 /* rail scrollbar */
 .rail{position:fixed;top:86px;bottom:18px;right:6px;width:var(--rail);z-index:70;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);cursor:pointer;touch-action:none}
 .rail .pitch{position:absolute;left:50%;top:34px;bottom:34px;width:8px;transform:translateX(-50%);border-radius:99px;background:linear-gradient(var(--blue),var(--gold2)) top/100% var(--prog,0%) no-repeat,#d8c9a3}
@@ -234,8 +244,8 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
 </div>
 <div class="welcome" id="welcome" role="dialog" aria-label="Welcome to ACPL Season 6">
  <div class="box"><span class="crest"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="ACPL logo"></span>
- <p class="eyebrow">Khushiyo Ka Din Aaya Hai</p><h2>ACPL Aaya Hai!</h2>
- <p class="sub" style="margin:auto">Season 6 · 8–10 January 2027 · Fit and Focus Sports Arena</p>
+ <p class="eyebrow" id="welcomeEyebrow">Khushiyo Ka Din Aaya Hai</p><h2 id="welcomeTitle">ACPL Aaya Hai!</h2>
+ <p class="sub" id="welcomeLine" style="margin:auto">Season 6 · 8–10 January 2027 · Fit and Focus Sports Arena</p>
  <p><button class="btn" id="welcomeGo" type="button">Let's Play 🏏</button></p></div>
 </div>
 <main class="wrap" id="homePage">
@@ -246,14 +256,14 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
    <div>
     <p class="eyebrow">Arcus Cricket Premier League · Estd. 2021</p>
     <h1 class="title"><span class="tex">ACPL</span><br><span class="navyword">SEASON</span> <span class="tex">6</span></h1>
-    <p class="lede">Men's · Women's · Kids' — one championship weekend. <strong>8–10 January 2027</strong> at <a href="https://share.google/8ekIvJi4AABm28QRf" target="_blank" rel="noopener">📍 Fit and Focus Sports Arena</a>. Inauguration Friday 8 January 2027, 1:00–2:00 PM IST.</p>
+    <p class="lede" id="heroLede">Men's · Women's · Kids' — one championship weekend. <strong>8–10 January 2027</strong> at Fit and Focus Sports Arena. Inauguration Friday 8 January 2027, 1:00–2:00 PM IST.</p>
     <div class="pills"><a class="pill primary" href="#fixtures">View Season 6 fixtures</a><a class="pill" href="#stats">Open ACPL Stats</a><a class="pill" href="#teams">Explore Teams</a><button class="pill" id="musicBtn" type="button">♫ Tap for music</button></div>
     <audio id="song" src="song.mp3" preload="none" loop></audio>
     <p class="eyebrow">Countdown to inauguration</p>
     <div class="count" id="count"><div><b>--</b><span>Days</span></div><div><b>--</b><span>Hours</span></div><div><b>--</b><span>Mins</span></div><div><b>--</b><span>Secs</span></div></div>
    </div>
    <div class="hero-card reveal"><span class="crest"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="Arcus Cricket Premier League crest, Estd. 2021"></span>
-   <p><strong>Arcus Ka Apna Tyohaar</strong><br>Powered by our partners. Driven by our passion.</p></div>
+   <p><strong id="heroTagline">Arcus Ka Apna Tyohaar</strong><br><span id="heroSub">Powered by our partners. Driven by our passion.</span></p></div>
   </div>
   <div class="marquee" aria-hidden="true"><div>ACPL SEASON 6 ✦ 8–10 JANUARY 2027 ✦ FIT AND FOCUS ✦ MEN'S · WOMEN'S · KIDS' · SENIOR CITIZENS ✦ ARCUS KA APNA TYOHAAR ✦ ACPL SEASON 6 ✦ 8–10 JANUARY 2027 ✦ FIT AND FOCUS ✦ MEN'S · WOMEN'S · KIDS' · SENIOR CITIZENS ✦ ARCUS KA APNA TYOHAAR ✦&nbsp;</div></div>
  </section>
@@ -303,7 +313,7 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
   <img class="sil" data-img="SIL_BATSMAN" alt="" style="right:14px;top:10px;width:130px">
   <span class="chip">Live Scores</span><h2>Scores live on <span class="o">CricHeroes</span></h2>
   <p class="sub">No match is live right now. Season 6 league play opens Friday 8 January 2027 after inauguration. Scores are shown live on CricHeroes — links open in the CricHeroes site or app.</p>
-  <div class="fx"><span class="time">Day 8 · Time to be confirmed</span><span class="code">LIVE</span><span><span class="teams">Vikings vs Mavericks</span><br><span class="meta">Gents · Ground to be confirmed</span></span><a href="https://chshare.link/scorecard/ebHMrl" target="_blank" rel="noopener">View on CricHeroes →</a></div>
+  <div id="liveList"></div>
   <h3 class="cat">ACPL Season 5 — previous season</h3>
   <div class="pills">
    <a class="pill" href="https://chshare.link/tournament/otzs2W" target="_blank" rel="noopener">Season 5 Men's on CricHeroes</a>
@@ -336,7 +346,7 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
 
  <section class="card reveal" id="news">
   <span class="chip">League Desk</span><h2>Recent <span class="o">news</span></h2>
-  <div class="grid">
+  <div class="grid" id="newsGrid">
    <div class="stat"><span class="chip">Fixtures</span><h3>Season 6 master schedule released</h3><span>Official fixtures for Men's, Women's and Kids' categories — 8–10 January 2027.</span></div>
    <div class="stat"><span class="chip">Announcements</span><h3>Season 6 opens with last year's Men's finalists</h3><span>Royal Challengers vs Royal Warriors tip off Friday at 2:00 PM after inauguration.</span></div>
   </div>
@@ -373,8 +383,8 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
 
  <section class="card reveal" id="chairman">
   <span class="chip">People</span><h2>Chairman <span class="o">Talks</span></h2>
-  <p class="sub">A word from the chairman.</p>
-  <div class="grid"><div class="team"><img src="chairman.webp" alt="Chairman talks" style="width:100%;height:300px;border-radius:16px;object-fit:cover"><h3>Chairman Talks</h3><p>ACPL Season 6</p></div></div>
+  <p class="sub" id="chairmanSub">A word from the chairman.</p>
+  <div class="grid"><div class="team"><img id="chairmanImg" src="chairman.webp" alt="Chairman talks" style="width:100%;height:300px;border-radius:16px;object-fit:cover"><h3 id="chairmanHeading">Chairman Talks</h3><p id="chairmanBody">ACPL Season 6</p></div></div>
  </section>
 
  <section class="card reveal" id="admin">
@@ -415,8 +425,8 @@ header>*{min-width:0}.brand,.theme,.login-btn,.menu-btn{flex:none}.brand .word{w
   <div class="pills"><a class="pill" href="#fixtures">Fixtures</a><a class="pill" href="#sponsors">Our Sponsors</a><a class="pill" href="#syndicate">ACPL Syndicate</a><a class="pill" href="https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic" target="_blank" rel="noopener">Rule book</a></div>
  </section>
  <section class="card reveal in">
-  <span class="chip">Site Credits</span><h2>The people <span class="o">behind this site</span></h2>
-  <div class="grid">
+   <span class="chip">Site Credits</span><h2>The people <span class="o">behind this site</span></h2>
+   <div class="grid" id="peopleGrid">
    <article class="person"><img data-img="ARADHYA" alt="Aradhya Deshmukh"><div><h3>Aradhya Deshmukh</h3><p>Idea &amp; Concept</p></div></article>
    <article class="person"><img data-img="OMKAR" alt="Omkar Sinha"><div><h3>Omkar Sinha</h3><p>Design, Contributor</p></div></article>
    <article class="person"><img data-img="DINESH" alt="Dinesh Patil"><div><h3>Dinesh Patil</h3><p>Design, Contributor</p></div></article>
@@ -527,7 +537,7 @@ tick();setInterval(tick,1000);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 $$(".reveal").forEach(el=>io.observe(el));
 /* cinematic sponsor reveal: stagger Title -> Gold -> Co, replay on re-entry */
-(function(){
+window.armSponsors=function(){
  const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
  const delays={title:0,gold:.4,co:.85};
  $$("#season-sponsors,#sponsors").forEach(sec=>{
@@ -566,7 +576,8 @@ $$(".reveal").forEach(el=>io.observe(el));
   }),{threshold:.14});
   sio.observe(sec);
  });
-})();
+};
+armSponsors();
 
 /* cursor */
 addEventListener("pointermove",e=>{const c=$("#cursor");c.style.left=e.clientX+"px";c.style.top=e.clientY+"px";
@@ -596,27 +607,32 @@ rail.addEventListener("keydown",e=>{if(e.key==="ArrowDown")scrollBy({top:innerHe
 const FIXTURES=[[8,"1:00–2:00 PM","Ceremony","Inauguration","C"],[8,"2:00–3:10 PM","M1","Royal Challengers vs Royal Warriors","M"],[8,"3:15–4:25 PM","M2","Vikings vs Strikers","M"],[8,"4:30–5:40 PM","M3","Phoenix vs Mavericks","M"],[8,"5:45–6:40 PM","W1","Sheroes vs Valkyries","W"],[8,"6:45–7:55 PM","M4","Vikings vs Royal Warriors","M"],[8,"8:00–9:10 PM","M5","Mavericks vs Strikers","M"],[8,"9:15–10:25 PM","M6","Royal Challengers vs Phoenix","M"],[8,"10:30–11:40 PM","M7","Vikings vs Mavericks","M"],[9,"8:00–9:10 AM","M8","Royal Warriors vs Phoenix","M"],[9,"9:20–10:30 AM","M9","Strikers vs Royal Challengers","M"],[9,"10:40–11:35 AM","W2","Valkyries vs Golden Falcons","W"],[9,"11:45 AM–12:55 PM","M10","Vikings vs Phoenix","M"],[9,"1:05–2:15 PM","M11","Royal Warriors vs Strikers","M"],[9,"2:25–3:20 PM","W3","Golden Falcons vs Sheroes","W"],[9,"3:30–4:40 PM","M12","Mavericks vs Royal Challengers","M"],[9,"4:50–5:45 PM","W4","Sheroes vs Valkyries","W"],[9,"5:55–7:05 PM","M13","Strikers vs Phoenix","M"],[9,"7:15–8:25 PM","M14","Vikings vs Royal Challengers","M"],[9,"8:35–9:30 PM","W5","Valkyries vs Golden Falcons","W"],[9,"9:40–10:50 PM","M15","Mavericks vs Royal Warriors","M"],[10,"8:00–8:55 AM","K1","Pitch Breakers vs Arcus Dynamites","K"],[10,"9:00–9:55 AM","K2","Arcus Dynamites vs Arcus Avengers","K"],[10,"10:00–10:55 AM","W6","Golden Falcons vs Sheroes","W"],[10,"11:00–11:55 AM","K3","Arcus Avengers vs Pitch Breakers","K"],[10,"12:00–12:55 PM","K4","Pitch Breakers vs Arcus Dynamites","K"],[10,"1:00–1:55 PM","K5","Arcus Dynamites vs Arcus Avengers","K"],[10,"2:00–2:55 PM","K6","Arcus Avengers vs Pitch Breakers","K"],[10,"3:00–4:10 PM","Q1","Men's Qualifier 1 – 1st vs 2nd","M"],[10,"4:15–5:25 PM","E1","Men's Eliminator 1 – 3rd vs 4th","M"],[10,"5:30–6:25 PM","KF","Kids' Final – Top 2 teams","K"],[10,"6:30–7:40 PM","Q2","Men's Qualifier 2 – Q1 loser vs E1 winner","M"],[10,"7:45–8:30 PM","SC1","Senior Citizens exhibition match","S"],[10,"8:35–9:30 PM","WF","Women's Final – Top 2 teams","W"],[10,"9:35–10:45 PM","MF","Men's Grand Final – Q1 winner vs Q2 winner","M"],[10,"10:45–11:45 PM","Ceremony","Presentation ceremony","C"]];
 const CAT={M:"Men's",W:"Women's",K:"Kids'",S:"Senior Citizens",C:"Ceremony"};
 const DAYS={8:"Fri 8 Jan 2027",9:"Sat 9 Jan 2027",10:"Sun 10 Jan 2027"};
-const FALLBACK={media:[],fixturesExtra:[],fixtureLinks:{},seasons:[1,2,3,4,5,6]};
+const FALLBACK={media:[],fixturesExtra:[],fixtureLinks:{},seasons:[1,2,3,4,5,6],syndicate:[],content:{},fixtureOverrides:{},news:[],teams:[],sponsors:[],people:[]};
 let DATA=structuredClone(FALLBACK);
 async function loadData(){try{const r=await fetch("data.json",{cache:"no-store"});if(r.ok){const d=await r.json();DATA={...structuredClone(FALLBACK),...d}}}catch(e){}
- renderFixtures();renderGallery();renderAdmin();updateRail()}
+ renderAll();updateRail()}
 let fxCat="all";
 function allFixtures(){
- const base=FIXTURES.map(f=>({day:f[0],date:DAYS[f[0]],time:f[1],code:f[2],title:f[3],cat:f[4],venue:"Fit and Focus Sports Arena",season:6,official:true}));
- return base.concat(DATA.fixturesExtra||[]);
+ const ov=DATA.fixtureOverrides||{};
+ const base=FIXTURES.map(f=>{
+  const b={day:f[0],date:DAYS[f[0]],time:f[1],code:f[2],title:f[3],cat:f[4],venue:"Fit and Focus Sports Arena",season:6,official:true,
+   link:(DATA.fixtureLinks||{})[f[2]]||"",result:(DATA.fixtureLinks||{})[f[2]+"_result"]||"",status:""};
+  return {...b,...(ov[f[2]]||{})};
+ });
+ return base.concat((DATA.fixturesExtra||[]).map(f=>({status:"",result:"",link:"",...f})));
 }
 function renderFixtures(){
  const cats=[["all","All"],["M","Men's"],["W","Women's"],["K","Kids'"],["S","Senior Citizens"],["C","Ceremony"]];
  $("#fxFilters").innerHTML=cats.map(c=>`<button type="button" data-cat="${c[0]}" class="${fxCat===c[0]?"on":""}">${c[1]}</button>`).join("");
  $$("#fxFilters button").forEach(b=>b.onclick=()=>{fxCat=b.dataset.cat;renderFixtures()});
- const list=allFixtures().filter(f=>fxCat==="all"||f.cat===fxCat);
+ const list=allFixtures().filter(f=>!f.hidden&&(fxCat==="all"||f.cat===fxCat));
  let html="",lastDay="";
  for(const f of list){
   const dayLabel=f.date||DAYS[f.day]||"Season "+(f.season||6);
   if(dayLabel!==lastDay){html+=`<h3 class="day">${esc(dayLabel)}</h3>`;lastDay=dayLabel}
   const link=f.link||(DATA.fixtureLinks||{})[f.code]||"";
   const extra=(DATA.fixtureLinks||{})[f.code+"_result"]||f.result||"";
-  html+=`<div class="fx"><span class="time">${esc(f.time)}</span><span class="code">${esc(f.code)}</span><span><span class="teams">${esc(f.title)}</span><br><span class="meta">${esc(CAT[f.cat]||f.cat)} · ${esc(f.venue||"Fit and Focus Sports Arena")}${extra?" · "+esc(extra):""}</span></span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">CricHeroes →</a>`:"<span></span>"}</div>`;
+  html+=`<div class="fx"><span class="time">${esc(f.time)}</span><span class="code">${esc(f.code)}</span><span><span class="teams">${esc(f.title)}</span><br><span class="meta">${esc(CAT[f.cat]||f.cat)} · ${esc(f.venue||"Fit and Focus Sports Arena")}${f.status?" · "+esc(f.status):""}${extra?" · "+esc(extra):""}</span></span>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">CricHeroes →</a>`:"<span></span>"}</div>`;
  }
  $("#fxList").innerHTML=html||'<div class="empty">No fixtures in this category yet.</div>';
 }
@@ -626,11 +642,79 @@ const TEAMS=[["Men's",[["Royal Challengers","royal-challengers","Last season's f
 ["Women's",[["Golden Falcons","golden-falcons","Flight and fire"],["Arcus Sheroes","sheroes","Unstoppable Together"],["Valarie's","valkyries","Warrior spirit"]]],
 ["Kids'",[["Pitch Breakers","pitch-breakers","Break the game open"],["Arcus Dynamites","arcus-dynamites","Explosive cricket"],["Arcus Avengers","arcus-avengers","Heroes of the pitch"]]],
 ["Senior Citizens",[["Senior Citizens","senior-citizens","Season 6 exhibition"]]]];
-$("#teamList").innerHTML=TEAMS.map(([cat,teams])=>`<h3 class="cat">${cat}</h3><div class="grid">${teams.map(t=>`<article class="team"><img src="${LOGO(t[1])}" alt="${esc(t[0])} logo" loading="lazy" onerror="this.style.display='none'"><h3>${esc(t[0])}</h3><p>${esc(t[2])}</p></article>`).join("")}</div>`).join("");
+/* teams rendered by renderTeams() below */
 /* stats + syndicate */
 const LEADERS=[["Jayant Parkhi","Royal Warriors · Men's",485,13,35,34,5],["Rohit V Abbigeri","PHOENIX · Men's",264,6,25,31,5],["Swapnil Matte","Vikings · Men's",247,7,12,31,5]];
 $("#statGrid").innerHTML=LEADERS.map(p=>`<div class="stat"><b>${p[2]}</b><span><strong>${p[0]}</strong> — ${p[1]}<br>Runs · 4s ${p[3]} · 6s ${p[4]} · Mat ${p[5]} · Seasons ${p[6]}</span></div>`).join("");
-$("#syndGrid").innerHTML=[1,2,3,4].map(i=>`<article class="team"><img src="syndicate-1.jpg" alt="Syndicate member ${i}" style="width:100%;height:210px;border-radius:16px;object-fit:cover"><h3>Syndicate member ${i}</h3><p>Photo coming soon</p></article>`).join("");
+function renderSyndicate(){
+ const grid=$("#syndGrid");if(!grid)return;
+ const members=Array.isArray(DATA.syndicate)?DATA.syndicate:[];
+ if(!members.length){
+  grid.innerHTML=[1,2,3,4].map(i=>`<article class="synd-card reveal in"><img class="synd-photo" src="syndicate-1.jpg" alt="Syndicate member ${i}"><h3>Syndicate member ${i}</h3><p class="synd-role">Photo coming soon</p></article>`).join("");
+  return;
+ }
+ grid.innerHTML=members.map((m,i)=>`<article class="synd-card reveal" style="transition-delay:${Math.min(i*90,540)}ms"><img class="synd-photo" src="${esc(m.photo||"syndicate-1.jpg")}" alt="${esc(m.name||"Syndicate member")}" loading="lazy" onerror="this.src='syndicate-1.jpg'"><h3>${esc(m.name||"")}</h3><p class="synd-role">${esc(m.role||"")}</p></article>`).join("");
+ grid.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+}
+renderSyndicate();
+/* ---------- CMS defaults + public renderers (data.json overrides) ---------- */
+const DEFAULT_CONTENT={welcomeEyebrow:"Khushiyo Ka Din Aaya Hai",welcomeTitle:"ACPL Aaya Hai!",welcomeLine:"Season 6 · 8–10 January 2027 · Fit and Focus Sports Arena",heroTagline:"Arcus Ka Apna Tyohaar",heroSub:"Powered by our partners. Driven by our passion.",inaugurationLine:"Men's · Women's · Kids' — one championship weekend. 8–10 January 2027 at Fit and Focus Sports Arena. Inauguration Friday 8 January 2027, 1:00–2:00 PM IST.",chairmanHeading:"Chairman Talks",chairmanBody:"ACPL Season 6",chairmanSub:"A word from the chairman.",chairmanPhoto:"chairman.webp"};
+const DEFAULT_NEWS=[{id:"news-1",category:"Fixtures",title:"Season 6 master schedule released",body:"Official fixtures for Men's, Women's and Kids' categories — 8–10 January 2027.",date:""},{id:"news-2",category:"Announcements",title:"Season 6 opens with last year's Men's finalists",body:"Royal Challengers vs Royal Warriors tip off Friday at 2:00 PM after inauguration.",date:""}];
+const DEFAULT_SPONSORS=[{id:"spon-1",name:"Beyond Borders Hospitality & Thela & Co.",category:"Title",desc:"Café | Catering | Consultancy · Founded by Chef Atharva Kulkarni & Chef Nishigandha Lathkar",logo:"sponsor-1.webp"},{id:"spon-2",name:"Ahaar Mantra",category:"Gold",desc:"Decode your nutrition formula · Komal Mohite, Founder",logo:"sponsor-2.webp"},{id:"spon-3",name:"SHK Kitchens & Wardrobes",category:"Co",desc:"Modular Kitchens • Custom Wardrobes • Home Interiors",logo:"sponsor-3.webp"},{id:"spon-4",name:"SH Development Academy's Rootz N Wingz",category:"Co",desc:"Touch • Tap • Transform",logo:"sponsor-4.webp"},{id:"spon-5",name:"Rayora / Elevate",category:"Co",desc:"Dental Care & Implant Center · Physiotherapy • Performance • Recovery",logo:"sponsor-5.webp"}];
+const DEFAULT_PEOPLE=[{id:"person-1",name:"Aradhya Deshmukh",role:"Idea & Concept",photoKey:"ARADHYA",photo:""},{id:"person-2",name:"Omkar Sinha",role:"Design, Contributor",photoKey:"OMKAR",photo:""},{id:"person-3",name:"Dinesh Patil",role:"Design, Contributor",photoKey:"DINESH",photo:""}];
+const getContent=()=>({...DEFAULT_CONTENT,...(DATA.content||{})});
+const getNews=()=>Array.isArray(DATA.news)&&DATA.news.length?DATA.news:structuredClone(DEFAULT_NEWS);
+const getSponsors=()=>Array.isArray(DATA.sponsors)&&DATA.sponsors.length?DATA.sponsors:structuredClone(DEFAULT_SPONSORS);
+const getPeople=()=>Array.isArray(DATA.people)&&DATA.people.length?DATA.people:structuredClone(DEFAULT_PEOPLE);
+function getTeams(){
+ if(Array.isArray(DATA.teams)&&DATA.teams.length)return DATA.teams;
+ return TEAMS.flatMap(([cat,teams])=>teams.map(t=>({name:t[0],slug:t[1],tagline:t[2],category:cat})));
+}
+function renderContent(){
+ const c=getContent(),set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+ set("#welcomeEyebrow",c.welcomeEyebrow);set("#welcomeTitle",c.welcomeTitle);set("#welcomeLine",c.welcomeLine);
+ set("#heroTagline",c.heroTagline);set("#heroSub",c.heroSub);set("#heroLede",c.inaugurationLine);
+ set("#chairmanSub",c.chairmanSub);set("#chairmanHeading",c.chairmanHeading);set("#chairmanBody",c.chairmanBody);
+ const img=$("#chairmanImg");if(img&&c.chairmanPhoto)img.src=c.chairmanPhoto;
+}
+function renderNews(){
+ const g=$("#newsGrid");if(!g)return;
+ g.innerHTML=getNews().map(n=>`<div class="stat"><span class="chip">${esc(n.category||"News")}</span><h3>${esc(n.title||"")}</h3><span>${esc(n.body||"")}${n.date?`<br><small>${esc(n.date)}</small>`:""}</span></div>`).join("");
+}
+function renderTeams(){
+ const list=getTeams(),cats=[...new Set(list.map(t=>t.category||"Teams"))];
+ $("#teamList").innerHTML=cats.map(cat=>`<h3 class="cat">${esc(cat)}</h3><div class="grid">${list.filter(t=>(t.category||"Teams")===cat).map(t=>`<article class="team">${t.slug?`<img src="${LOGO(t.slug)}" alt="${esc(t.name)} logo" loading="lazy" onerror="this.style.display='none'">`:""}<h3>${esc(t.name)}</h3><p>${esc(t.tagline||"")}</p></article>`).join("")}</div>`).join("");
+}
+function renderSponsors(){
+ const list=getSponsors();
+ const groups=[["Title","Title Sponsors","title","★ Title Sponsors"],["Gold","Gold Sponsor","gold","★ Gold Sponsor"],["Co","Co-Sponsors","co","Co-Sponsor"]];
+ for(const secId of ["#season-sponsors","#sponsors"]){
+  const sec=$(secId);if(!sec)continue;
+  sec.querySelectorAll(":scope > h3.cat, :scope > .grid").forEach(el=>el.remove());
+  const html=groups.map(([key,label,cls,chip])=>{
+   const items=list.filter(s=>s.category===key);
+   if(!items.length)return"";
+   return `<h3 class="cat">${label}</h3><div class="grid">${items.map(s=>`<div class="spon ${cls}"><span class="spon-cat">${chip}</span><br><img src="${esc(s.logo||"")}" alt="${esc(s.name)} logo"><h3>${esc(s.name)}</h3><p>${esc(s.desc||"")}</p></div>`).join("")}</div>`;
+  }).join("");
+  sec.insertAdjacentHTML("beforeend",html);
+ }
+ if(window.armSponsors)armSponsors();
+}
+function renderPeople(){
+ const g=$("#peopleGrid");if(!g)return;
+ g.innerHTML=getPeople().map(p=>{
+  const src=p.photo||(typeof IMGS!=="undefined"&&IMGS[p.photoKey])||"";
+  return `<article class="person"><img src="${esc(src)}" alt="${esc(p.name)}"><div><h3>${esc(p.name)}</h3><p>${esc(p.role||"")}</p></div></article>`;
+ }).join("");
+}
+function renderLive(){
+ const box=$("#liveList");if(!box)return;
+ const linked=allFixtures().filter(f=>f.link&&!f.hidden);
+ box.innerHTML=linked.length?linked.map(f=>`<div class="fx"><span class="time">${esc(f.date||DAYS[f.day]||"")} · ${esc(f.time||"")}</span><span class="code">${esc(f.code)}</span><span><span class="teams">${esc(f.title)}</span><br><span class="meta">${esc(CAT[f.cat]||f.cat)} · ${esc(f.venue||"Fit and Focus Sports Arena")}${f.status?" · "+esc(f.status):""}${f.result?" · "+esc(f.result):""}</span></span><a href="${esc(f.link)}" target="_blank" rel="noopener">View on CricHeroes →</a></div>`).join("")
+ :`<div class="fx"><span class="time">Day 8 · Time to be confirmed</span><span class="code">LIVE</span><span><span class="teams">Vikings vs Mavericks</span><br><span class="meta">Gents · Ground to be confirmed</span></span><a href="https://chshare.link/scorecard/ebHMrl" target="_blank" rel="noopener">View on CricHeroes →</a></div>`;
+}
+function renderAll(){renderContent();renderFixtures();renderLive();renderTeams();renderNews();renderSponsors();renderPeople();renderGallery();renderSyndicate();renderAdmin()}
+renderContent();renderNews();renderTeams();renderPeople();
 /* gallery */
 let galSeason=6;
 function renderGallery(){
@@ -669,7 +753,7 @@ async function saveData(message){
  const cur=await getFile("data.json");
  if(cur){try{const remote=JSON.parse(b64dec(cur.content));DATA={...remote,...DATA}}catch(e){}}
  await putFile("data.json",b64enc(JSON.stringify(DATA,null,2)),message);
- renderFixtures();renderGallery();renderAdmin();
+ renderAll();
 }
 function fileToB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(file)})}
 function status(msg,ok=true){const el=$("#adminStatus");if(el){el.textContent=msg;el.style.color=ok?"var(--blue)":"#b42318"}}
@@ -719,7 +803,14 @@ function renderAdmin(){
  <p class="small">Upload a schedule file, check the preview, untick wrong rows, then confirm. Nothing imports blindly. PDF extraction is best-effort — some PDFs store text as graphics; Excel (.xlsx) or CSV is most reliable. Old .xls: save as .xlsx first.</p>
  <input id="impFile" type="file" accept=".csv,.xlsx,.pdf">
  <div id="impPreview"></div>
- <h3 class="cat">Extra fixtures</h3><div id="fList"></div>`;
+ <h3 class="cat">Extra fixtures</h3><div id="fList"></div>
+ <h3 class="cat">ACPL Syndicate members</h3>
+ <p class="small">Add members with photo — they appear on the public ACPL Syndicate page after Pages rebuilds (~1 min).</p>
+ <div class="row"><label>Name<input id="sName" placeholder="Member name"></label>
+ <label>Role / designation<input id="sRole" placeholder="e.g. Founder, Treasurer"></label></div>
+ <label>Photo (≤12MB)<input id="sPhoto" type="file" accept="image/*"></label>
+ <button class="btn" id="sAdd" type="button">Add syndicate member</button>
+ <div id="sList"></div><div id="cmsAdmin"></div>`;
  $("#tokClear").onclick=()=>{token="";localStorage.removeItem("acpl-gh-token");renderAdmin()};
  $("#seasonAdd").onclick=async()=>{try{DATA.seasons=[...seasons,Math.max(...seasons)+1];await saveData("Add season to ACPL site");status("Season added ✓")}catch(e){status(e.message,false)}};
  $("#mAdd").onclick=async()=>{
@@ -748,7 +839,252 @@ function renderAdmin(){
  const fl=$("#fList");
  fl.innerHTML=(DATA.fixturesExtra||[]).length?DATA.fixturesExtra.map((f,i)=>`<div class="admin-item"><span style="flex:1"><strong>${esc(f.code)}</strong> ${esc(f.title)} · ${esc(f.date||"")} ${esc(f.time||"")}</span><button class="btn danger" data-fdel="${i}" type="button">Delete</button></div>`).join(""):'<p class="small">No extra fixtures yet.</p>';
  fl.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=async()=>{try{DATA.fixturesExtra.splice(+b.dataset.fdel,1);await saveData("Fixtures: remove extra");status("Removed ✓")}catch(e){status(e.message,false)}});
+  async function uploadSyndPhoto(file){
+   if(!file.type.startsWith("image"))throw new Error("Syndicate photo must be an image file.");
+   if(file.size>12*1048576)throw new Error("Photo too large — max 12MB.");
+   const safe=file.name.replace(/[^\w.\-]+/g,"-");
+   const path=`media/syndicate/${Date.now()}-${safe}`;
+   await putFile(path,await fileToB64(file),"Syndicate: add member photo "+safe);
+   return path;
+  }
+  $("#sAdd").onclick=async()=>{
+   try{status("Saving…");const name=$("#sName").value.trim(),role=$("#sRole").value.trim(),file=$("#sPhoto").files[0];
+    if(!name)throw new Error("Member name is required.");
+    const photo=file?await uploadSyndPhoto(file):"syndicate-1.jpg";
+    DATA.syndicate=[...(DATA.syndicate||[]),{id:"syn-"+Date.now(),name,role,photo}];
+    await saveData("Syndicate: add "+name);status(name+" added to ACPL Syndicate ✓ Live after Pages rebuilds (~1 min).");
+   }catch(e){status(e.message,false)}};
+  const sl=$("#sList"),members=DATA.syndicate||[];
+  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item"><img src="${esc(m.photo||"syndicate-1.jpg")}" alt="" onerror="this.src='syndicate-1.jpg'">
+   <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
+   <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
+   <input data-sphoto="${i}" type="file" accept="image/*" aria-label="Replace photo"></span>
+   <button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
+   <button class="btn ghost" data-sdown="${i}" type="button" title="Move down">↓</button>
+   <button class="btn" data-ssave="${i}" type="button">Save</button>
+   <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
+   :'<p class="small">No syndicate members added yet — the public page shows the default placeholder cards.</p>';
+  sl.querySelectorAll("[data-ssave]").forEach(b=>b.onclick=async()=>{
+   const i=+b.dataset.ssave;
+   try{status("Saving…");const name=sl.querySelector(`[data-sname="${i}"]`).value.trim();
+    if(!name)throw new Error("Member name is required.");
+    DATA.syndicate[i].name=name;
+    DATA.syndicate[i].role=sl.querySelector(`[data-srole="${i}"]`).value.trim();
+    const file=sl.querySelector(`[data-sphoto="${i}"]`).files[0];
+    if(file)DATA.syndicate[i].photo=await uploadSyndPhoto(file);
+    await saveData("Syndicate: update "+name);status(name+" updated ✓");
+   }catch(e){status(e.message,false)}});
+  sl.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=async()=>{
+   const i=+b.dataset.sdel,m=DATA.syndicate[i];
+   if(!confirm("Remove "+(m.name||"this member")+" from ACPL Syndicate?"))return;
+   try{DATA.syndicate.splice(i,1);await saveData("Syndicate: remove "+(m.name||"member"));status("Removed ✓")}catch(e){status(e.message,false)}});
+  const moveSynd=async(i,dir)=>{const j=i+dir;if(j<0||j>=DATA.syndicate.length)return;
+   [DATA.syndicate[i],DATA.syndicate[j]]=[DATA.syndicate[j],DATA.syndicate[i]];
+   try{await saveData("Syndicate: reorder");status("Reordered ✓")}catch(e){status(e.message,false)}};
+  sl.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>moveSynd(+b.dataset.sup,-1));
+  sl.querySelectorAll("[data-sdown]").forEach(b=>b.onclick=()=>moveSynd(+b.dataset.sdown,1));
  $("#impFile").onchange=e=>importFile(e.target.files[0]);
+ renderCmsAdmin();
+}
+/* ---------- site-wide CMS admin panels ---------- */
+async function uploadImage(file,folder){
+ if(!file.type.startsWith("image"))throw new Error("Please choose an image file.");
+ if(file.size>12*1048576)throw new Error("Image too large — max 12MB.");
+ const safe=file.name.replace(/[^\w.\-]+/g,"-");
+ const path=`media/${folder}/${Date.now()}-${safe}`;
+ await putFile(path,await fileToB64(file),`Upload ${folder} image: ${safe}`);
+ return path;
+}
+const catOpts=sel=>["M","W","K","S","C"].map(c=>`<option value="${c}" ${sel===c?"selected":""}>${CAT[c]}</option>`).join("");
+function fxEditor(f,prefix,i,official){
+ return `<div class="admin-item" style="align-items:flex-start"><span class="synd-edit">
+ <strong>${esc(f.code)}${official?" (official)":" (custom)"}</strong>
+ <span class="row"><input data-${prefix}="date" value="${esc(f.date||DAYS[f.day]||"")}" placeholder="Date label" aria-label="Date">
+ <input data-${prefix}="time" value="${esc(f.time||"")}" placeholder="Time" aria-label="Time"></span>
+ <input data-${prefix}="title" value="${esc(f.title||"")}" placeholder="Teams / title" aria-label="Teams">
+ <span class="row"><select data-${prefix}="cat" aria-label="Category">${catOpts(f.cat)}</select>
+ <input data-${prefix}="venue" value="${esc(f.venue||"Fit and Focus Sports Arena")}" placeholder="Venue" aria-label="Venue"></span>
+ <span class="row"><input data-${prefix}="status" value="${esc(f.status||"")}" placeholder="Status e.g. Live / Completed" aria-label="Status">
+ <input data-${prefix}="result" value="${esc(f.result||"")}" placeholder="Result / score" aria-label="Result"></span>
+ <input data-${prefix}="link" value="${esc(f.link||"")}" placeholder="CricHeroes link for this match https://chshare.link/…" aria-label="CricHeroes link">
+ <label class="small"><input type="checkbox" data-${prefix}="hidden" style="width:auto" ${f.hidden?"checked":""}> Hide this fixture</label>
+ </span><span style="display:grid;gap:6px">
+ <button class="btn" data-${prefix}save="${i}" type="button">Save</button>
+ ${official?`<button class="btn ghost" data-fxreset="${i}" type="button">Reset</button>`:`<button class="btn danger" data-fxdel="${i}" type="button">Delete</button>`}
+ </span></div>`;
+}
+function readFxEditor(root,prefix){
+ const g=k=>root.querySelector(`[data-${prefix}="${k}"]`);
+ return {date:g("date").value.trim(),time:g("time").value.trim(),title:g("title").value.trim(),cat:g("cat").value,
+  venue:g("venue").value.trim(),status:g("status").value.trim(),result:g("result").value.trim(),
+  link:g("link").value.trim(),hidden:g("hidden").checked};
+}
+function renderCmsAdmin(){
+ const root=$("#cmsAdmin");if(!root||!token)return;
+ const c=getContent(),news=getNews(),sponsors=getSponsors(),teams=getTeams(),people=getPeople();
+ const official=allFixtures().filter(f=>f.official),custom=DATA.fixturesExtra||[];
+ root.innerHTML=`
+ <h3 class="cat">Edit everything</h3>
+ <details class="cms-panel" open><summary>🏏 Fixtures — every match + CricHeroes link</summary>
+ <p class="small">Edit date/time, teams, category, venue, status, result and the CricHeroes link for each match, then Save that match. Clearing the link removes it.</p>
+ <div id="cmsFx">${official.map((f,i)=>fxEditor(f,"ofx"+i,i,true)).join("")}</div>
+ <h4>Custom fixtures</h4><div id="cmsFxCustom">${custom.length?custom.map((f,i)=>fxEditor({...f,link:f.link||""},"cfx"+i,i,false)).join(""):'<p class="small">None yet — add one with “Add fixture manually” above.</p>'}</div>
+ </details>
+ <details class="cms-panel"><summary>📰 News</summary>
+ <div class="row"><label>Title<input id="nTitle" placeholder="News headline"></label>
+ <label>Category<input id="nCat" placeholder="Announcements"></label></div>
+ <label>Body<textarea id="nBody" rows="3" placeholder="News text"></textarea></label>
+ <label>Date label<input id="nDate" placeholder="e.g. 24 Dec 2026"></label>
+ <button class="btn" id="nAdd" type="button">Add news item</button>
+ <div id="nList">${news.map((n,i)=>`<div class="admin-item"><span class="synd-edit">
+ <input data-ntitle="${i}" value="${esc(n.title||"")}" placeholder="Title">
+ <span class="row"><input data-ncat="${i}" value="${esc(n.category||"")}" placeholder="Category">
+ <input data-ndate="${i}" value="${esc(n.date||"")}" placeholder="Date label"></span>
+ <textarea data-nbody="${i}" rows="2" placeholder="Body">${esc(n.body||"")}</textarea></span>
+ <span style="display:grid;gap:6px"><button class="btn" data-nsave="${i}" type="button">Save</button>
+ <button class="btn danger" data-ndel="${i}" type="button">Delete</button></span></div>`).join("")}</div>
+ </details>
+ <details class="cms-panel"><summary>🏠 Hero / home + welcome</summary>
+ <label>Welcome eyebrow<input id="cWelcomeEyebrow" value="${esc(c.welcomeEyebrow)}"></label>
+ <label>Welcome title<input id="cWelcomeTitle" value="${esc(c.welcomeTitle)}"></label>
+ <label>Welcome line<input id="cWelcomeLine" value="${esc(c.welcomeLine)}"></label>
+ <label>Hero tagline<input id="cHeroTagline" value="${esc(c.heroTagline)}"></label>
+ <label>Hero sub-line<input id="cHeroSub" value="${esc(c.heroSub)}"></label>
+ <label>Hero / inauguration line<textarea id="cInauguration" rows="3">${esc(c.inaugurationLine)}</textarea></label>
+ <button class="btn" id="cSave" type="button">Save home text</button>
+ </details>
+ <details class="cms-panel"><summary>🎙️ Chairman Talks</summary>
+ <label>Sub-heading<input id="chSub" value="${esc(c.chairmanSub)}"></label>
+ <label>Heading<input id="chHeading" value="${esc(c.chairmanHeading)}"></label>
+ <label>Body text<textarea id="chBody" rows="3">${esc(c.chairmanBody)}</textarea></label>
+ <label>Replace chairman photo (≤12MB)<input id="chPhoto" type="file" accept="image/*"></label>
+ <button class="btn" id="chSave" type="button">Save Chairman Talks</button>
+ </details>
+ <details class="cms-panel"><summary>⭐ Sponsors</summary>
+ <div id="spList">${sponsors.map((s,i)=>`<div class="admin-item"><img src="${esc(s.logo||"")}" alt="">
+ <span class="synd-edit"><input data-spname="${i}" value="${esc(s.name||"")}" placeholder="Sponsor name">
+ <select data-spcat="${i}">${["Title","Gold","Co"].map(k=>`<option ${s.category===k?"selected":""}>${k}</option>`).join("")}</select>
+ <input data-spdesc="${i}" value="${esc(s.desc||"")}" placeholder="Description">
+ <input data-splogo="${i}" type="file" accept="image/*" aria-label="Replace logo"></span>
+ <span style="display:grid;gap:6px"><button class="btn ghost" data-spup="${i}" type="button">↑</button>
+ <button class="btn ghost" data-spdown="${i}" type="button">↓</button>
+ <button class="btn" data-spsave="${i}" type="button">Save</button>
+ <button class="btn danger" data-spdel="${i}" type="button">Delete</button></div>`).join("")}</div>
+ <h4>Add sponsor</h4>
+ <div class="row"><label>Name<input id="spNewName" placeholder="Sponsor name"></label>
+ <label>Category<select id="spNewCat"><option>Title</option><option>Gold</option><option selected>Co</option></select></label></div>
+ <label>Description<input id="spNewDesc" placeholder="Description"></label>
+ <label>Logo image (≤12MB)<input id="spNewLogo" type="file" accept="image/*"></label>
+ <button class="btn" id="spAdd" type="button">Add sponsor</button>
+ </details>
+ <details class="cms-panel"><summary>👕 Teams</summary>
+ <div id="tmList">${teams.map((t,i)=>`<div class="admin-item"><span class="synd-edit">
+ <span class="row"><input data-tmname="${i}" value="${esc(t.name||"")}" placeholder="Team name">
+ <input data-tmcat="${i}" value="${esc(t.category||"")}" placeholder="Category"></span>
+ <input data-tmtag="${i}" value="${esc(t.tagline||"")}" placeholder="Tagline"></span></div>`).join("")}</div>
+ <button class="btn" id="tmSave" type="button">Save all teams</button>
+ </details>
+ <details class="cms-panel"><summary>🧑‍💻 About Site people</summary>
+ <div id="ppList">${people.map((p,i)=>`<div class="admin-item"><span class="synd-edit">
+ <input data-ppname="${i}" value="${esc(p.name||"")}" placeholder="Name">
+ <input data-pprole="${i}" value="${esc(p.role||"")}" placeholder="Role">
+ <input data-ppphoto="${i}" type="file" accept="image/*" aria-label="Replace photo"></span>
+ <button class="btn" data-ppsave="${i}" type="button">Save</button></div>`).join("")}</div>
+ </details>`;
+ const q=s=>root.querySelector(s),qa=s=>root.querySelectorAll(s);
+ /* fixtures */
+ qa("[data-ofxsave]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.ofxsave,f=official[i],wrap=b.closest(".admin-item");
+  try{status("Saving…");const v=readFxEditor(wrap,"ofx"+i);
+   if(!v.title)throw new Error("Teams/title is required for "+f.code+".");
+   DATA.fixtureOverrides={...(DATA.fixtureOverrides||{}),[f.code]:v};
+   DATA.fixtureLinks={...(DATA.fixtureLinks||{})};
+   if(v.link)DATA.fixtureLinks[f.code]=v.link;else delete DATA.fixtureLinks[f.code];
+   if(v.result)DATA.fixtureLinks[f.code+"_result"]=v.result;else delete DATA.fixtureLinks[f.code+"_result"];
+   await saveData("Fixtures: edit "+f.code);status(f.code+" saved ✓"+(v.link?" CricHeroes link added.":""));
+  }catch(e){status(e.message,false)}});
+ qa("[data-fxreset]").forEach(b=>b.onclick=async()=>{
+  const f=official[+b.dataset.fxreset];
+  if(!confirm("Reset "+f.code+" to the official fixture?"))return;
+  try{DATA.fixtureOverrides={...(DATA.fixtureOverrides||{})};delete DATA.fixtureOverrides[f.code];
+   await saveData("Fixtures: reset "+f.code);status(f.code+" reset ✓")}catch(e){status(e.message,false)}});
+ qa("[data-cfxsave]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.cfxsave,wrap=b.closest(".admin-item");
+  try{status("Saving…");const v=readFxEditor(wrap,"cfx"+i);
+   if(!v.title)throw new Error("Teams/title is required.");
+   DATA.fixturesExtra[i]={...DATA.fixturesExtra[i],...v};
+   await saveData("Fixtures: edit custom "+(DATA.fixturesExtra[i].code||""));status("Custom fixture saved ✓");
+  }catch(e){status(e.message,false)}});
+ qa("[data-fxdel]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.fxdel,f=DATA.fixturesExtra[i];
+  if(!confirm("Delete custom fixture "+(f.code||"")+" "+(f.title||"")+"?"))return;
+  try{DATA.fixturesExtra.splice(i,1);await saveData("Fixtures: delete custom");status("Deleted ✓")}catch(e){status(e.message,false)}});
+ /* news */
+ q("#nAdd").onclick=async()=>{
+  try{const title=q("#nTitle").value.trim();if(!title)throw new Error("News title is required.");
+   DATA.news=[{id:"news-"+Date.now(),title,category:q("#nCat").value.trim()||"News",body:q("#nBody").value.trim(),date:q("#nDate").value.trim()},...getNews()];
+   await saveData("News: add "+title);status("News added ✓")}catch(e){status(e.message,false)}};
+ qa("[data-nsave]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.nsave;
+  try{DATA.news=getNews();DATA.news[i]={...DATA.news[i],title:q(`[data-ntitle="${i}"]`).value.trim(),
+   category:q(`[data-ncat="${i}"]`).value.trim(),date:q(`[data-ndate="${i}"]`).value.trim(),body:q(`[data-nbody="${i}"]`).value.trim()};
+   if(!DATA.news[i].title)throw new Error("News title is required.");
+   await saveData("News: edit");status("News saved ✓")}catch(e){status(e.message,false)}});
+ qa("[data-ndel]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.ndel,n=getNews()[i];
+  if(!confirm("Delete news “"+(n.title||"")+"”?"))return;
+  try{DATA.news=getNews();DATA.news.splice(i,1);await saveData("News: delete");status("Deleted ✓")}catch(e){status(e.message,false)}});
+ /* content + chairman */
+ q("#cSave").onclick=async()=>{
+  try{DATA.content={...getContent(),welcomeEyebrow:q("#cWelcomeEyebrow").value.trim(),welcomeTitle:q("#cWelcomeTitle").value.trim(),
+   welcomeLine:q("#cWelcomeLine").value.trim(),heroTagline:q("#cHeroTagline").value.trim(),heroSub:q("#cHeroSub").value.trim(),
+   inaugurationLine:q("#cInauguration").value.trim()};
+   await saveData("Content: home text");status("Home text saved ✓")}catch(e){status(e.message,false)}};
+ q("#chSave").onclick=async()=>{
+  try{status("Saving…");const file=q("#chPhoto").files[0];
+   DATA.content={...getContent(),chairmanSub:q("#chSub").value.trim(),chairmanHeading:q("#chHeading").value.trim(),chairmanBody:q("#chBody").value.trim()};
+   if(file)DATA.content.chairmanPhoto=await uploadImage(file,"chairman");
+   await saveData("Content: Chairman Talks");status("Chairman Talks saved ✓")}catch(e){status(e.message,false)}};
+ /* sponsors */
+ qa("[data-spsave]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.spsave;
+  try{status("Saving…");DATA.sponsors=getSponsors();
+   DATA.sponsors[i]={...DATA.sponsors[i],name:q(`[data-spname="${i}"]`).value.trim(),
+    category:q(`[data-spcat="${i}"]`).value,desc:q(`[data-spdesc="${i}"]`).value.trim()};
+   if(!DATA.sponsors[i].name)throw new Error("Sponsor name is required.");
+   const file=q(`[data-splogo="${i}"]`).files[0];
+   if(file)DATA.sponsors[i].logo=await uploadImage(file,"sponsors");
+   await saveData("Sponsors: edit "+DATA.sponsors[i].name);status("Sponsor saved ✓")}catch(e){status(e.message,false)}});
+ qa("[data-spdel]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.spdel,s=getSponsors()[i];
+  if(!confirm("Delete sponsor "+(s.name||"")+"?"))return;
+  try{DATA.sponsors=getSponsors();DATA.sponsors.splice(i,1);await saveData("Sponsors: delete");status("Deleted ✓")}catch(e){status(e.message,false)}});
+ const moveSpon=async(i,dir)=>{const j=i+dir,list=getSponsors();if(j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];DATA.sponsors=list;
+  try{await saveData("Sponsors: reorder");status("Reordered ✓")}catch(e){status(e.message,false)}};
+ qa("[data-spup]").forEach(b=>b.onclick=()=>moveSpon(+b.dataset.spup,-1));
+ qa("[data-spdown]").forEach(b=>b.onclick=()=>moveSpon(+b.dataset.spdown,1));
+ q("#spAdd").onclick=async()=>{
+  try{status("Saving…");const name=q("#spNewName").value.trim();if(!name)throw new Error("Sponsor name is required.");
+   const file=q("#spNewLogo").files[0];
+   const logo=file?await uploadImage(file,"sponsors"):"";
+   DATA.sponsors=[...getSponsors(),{id:"spon-"+Date.now(),name,category:q("#spNewCat").value,desc:q("#spNewDesc").value.trim(),logo}];
+   await saveData("Sponsors: add "+name);status(name+" added ✓")}catch(e){status(e.message,false)}};
+ /* teams */
+ q("#tmSave").onclick=async()=>{
+  try{DATA.teams=getTeams().map((t,i)=>({...t,name:q(`[data-tmname="${i}"]`).value.trim(),
+   category:q(`[data-tmcat="${i}"]`).value.trim(),tagline:q(`[data-tmtag="${i}"]`).value.trim()}));
+   if(DATA.teams.some(t=>!t.name))throw new Error("Every team needs a name.");
+   await saveData("Teams: edit");status("Teams saved ✓")}catch(e){status(e.message,false)}};
+ /* people */
+ qa("[data-ppsave]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.ppsave;
+  try{status("Saving…");DATA.people=getPeople();
+   DATA.people[i]={...DATA.people[i],name:q(`[data-ppname="${i}"]`).value.trim(),role:q(`[data-pprole="${i}"]`).value.trim()};
+   if(!DATA.people[i].name)throw new Error("Name is required.");
+   const file=q(`[data-ppphoto="${i}"]`).files[0];
+   if(file)DATA.people[i].photo=await uploadImage(file,"people");
+   await saveData("People: edit "+DATA.people[i].name);status("Saved ✓")}catch(e){status(e.message,false)}});
 }
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Could not load parser library"));document.head.appendChild(s)})}
 function rowsToFixtures(rows){
