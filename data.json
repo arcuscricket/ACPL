@@ -372,6 +372,13 @@
       "name": "ACPL SEASON 3 (Women)",
       "url": "https://cricheroes.com/tournament/807294/acpl-season-1-women/matches/past-matches",
       "id": "807294"
+    },
+    {
+      "season": 3,
+      "category": "Men",
+      "name": "ACPL SEASON 3 (Men)",
+      "url": "https://cricheroes.com/tournament/793638/acpl-season-3-men/matches/past-matches",
+      "id": "793638"
     }
   ],
   "seasonMatches": [
