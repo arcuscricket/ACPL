@@ -199,6 +199,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .gal-admin fieldset[disabled]{opacity:.55}
 .gal-edit{flex:1;display:grid;gap:6px;min-width:180px}
 .gal-edit input,.gal-edit select{margin:0}
+.upload-status{font-size:13px;font-weight:700;color:var(--blue);margin:6px 0;min-height:18px;line-height:1.45}
+.upload-status.error{color:#b42318}
+.upload-preview{width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid var(--gold2);display:block;margin:6px 0;background:#fff}
+.upload-preview[hidden]{display:none}
+.btn[disabled]{opacity:.55;pointer-events:none}
 .role-badge{display:inline-block;border:1px solid var(--gold2);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:var(--blue);margin-left:6px}
 /* rail scrollbar */
 .rail{position:fixed;top:86px;bottom:18px;right:6px;width:var(--rail);z-index:70;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);cursor:pointer;touch-action:none}
@@ -835,6 +840,125 @@ async function saveData(message){
 }
 function fileToB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(file)})}
 function status(msg,ok=true){const el=$("#adminStatus");if(el){el.textContent=msg;el.style.color=ok?"var(--blue)":"#b42318"}}
+/* ---------- robust image upload: decode (incl. iPhone HEIC in Safari), resize, re-encode ---------- */
+function isImageFile(file){return !!file&&(((file.type||"").startsWith("image/"))||/\.(heic|heif|jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name||""))}
+function isVideoFile(file){return !!file&&(((file.type||"").startsWith("video/"))||/\.(mp4|mov|m4v|webm)$/i.test(file.name||""))}
+function fmtMB(bytes){return bytes<104857?Math.max(1,Math.round(bytes/1024))+" KB":(bytes/1048576).toFixed(bytes>=10485760?0:1)+" MB"}
+function setUploadStatus(el,msg,ok=true){if(el){el.textContent=msg;el.classList.toggle("error",!ok)}status(msg,ok)}
+function localUploadStatus(selector,msg,ok=true){setUploadStatus($(selector),msg,ok)}
+async function decodeImageFile(file){
+ if(window.createImageBitmap){
+  for(const opts of [{imageOrientation:"from-image"},undefined]){
+   try{const bmp=await createImageBitmap(file,opts);
+    if(bmp.width&&bmp.height)return{source:bmp,width:bmp.width,height:bmp.height,close:()=>{try{bmp.close&&bmp.close()}catch(e){}}}}catch(e){/* fall through to Image decode (Safari HEIC) */}
+  }
+ }
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("decode failed"));im.src=url});
+  const width=img.naturalWidth||img.width,height=img.naturalHeight||img.height;
+  if(!width||!height)throw new Error("decode failed");
+  return{source:img,width,height,close:()=>URL.revokeObjectURL(url)};
+ }catch(e){URL.revokeObjectURL(url);throw e}
+}
+function canvasToBlob(canvas,type,quality){
+ return new Promise(res=>{
+  if(canvas.toBlob){canvas.toBlob(b=>res(b),type,quality);return}
+  try{const data=canvas.toDataURL(type,quality),bin=atob(data.split(",")[1]),arr=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+   res(new Blob([arr],{type}))}catch(e){res(null)}
+ });
+}
+async function prepareImageForUpload(file,opts={}){
+ const maxDim=opts.maxDim||1000,quality=opts.quality||0.85;
+ const say=msg=>{if(opts.onStatus)opts.onStatus(msg)};
+ if(!isImageFile(file))throw new Error("Please choose a photo/image file (JPG, PNG or iPhone HEIC).");
+ if(file.size>60*1048576)throw new Error("That photo is "+fmtMB(file.size)+" — too large to process on this device. Please choose a smaller JPG/PNG version.");
+ say("Preparing photo…");
+ let decoded;
+ try{decoded=await decodeImageFile(file)}
+ catch(e){
+  const fmt=((file.name||"").match(/\.([a-z0-9]+)$/i)||[])[1]||file.type||"unknown format";
+  throw new Error("Could not read this photo (“"+(file.name||"photo")+"”, "+String(fmt).toUpperCase()+"). This browser could not decode that format — please choose a JPG or PNG version of the photo instead.");
+ }
+ try{
+  const scale=Math.min(1,maxDim/Math.max(decoded.width,decoded.height));
+  const width=Math.max(1,Math.round(decoded.width*scale)),height=Math.max(1,Math.round(decoded.height*scale));
+  const draw=whiteBg=>{const c=document.createElement("canvas");c.width=width;c.height=height;
+   const ctx=c.getContext("2d");if(whiteBg){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}
+   ctx.drawImage(decoded.source,0,0,width,height);return c};
+  let canvas=draw(!opts.preserveTransparency),type="image/jpeg",ext="jpg";
+  if(opts.preserveTransparency){
+   let hasAlpha=false;
+   try{const px=canvas.getContext("2d").getImageData(0,0,width,height).data;
+    for(let i=3;i<px.length;i+=4){if(px[i]<250){hasAlpha=true;break}}}catch(e){hasAlpha=true}
+   if(hasAlpha){type="image/png";ext="png"}else canvas=draw(true);
+  }
+  const blob=await canvasToBlob(canvas,type,quality);
+  if(!blob)throw new Error("Could not convert this photo on this device — please choose a JPG or PNG version instead.");
+  const base=(file.name||"photo").replace(/\.[^.]*$/,"").replace(/[^\w.\-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"photo";
+  const prepared={blob,name:base+"."+ext,width,height,type,originalSize:file.size};
+  say("Photo ready ✓ "+width+"×"+height+" · "+fmtMB(blob.size)+(file.size>blob.size?" (was "+fmtMB(file.size)+")":""));
+  return prepared;
+ }finally{decoded.close()}
+}
+async function uploadImageFile(file,folder,opts={}){
+ const statusEl=opts.statusEl||null;
+ const say=(msg,ok=true)=>setUploadStatus(statusEl,msg,ok);
+ try{
+  if(!isImageFile(file))throw new Error("Please choose a photo/image file (JPG, PNG or iPhone HEIC).");
+  let path;
+  if((file.type==="image/svg+xml"||/\.svg$/i.test(file.name||""))&&file.size<=12*1048576){
+   say("Uploading image…");
+   const safe=(file.name||"image.svg").replace(/[^\w.\-]+/g,"-");
+   path=folder+"/"+Date.now()+"-"+safe;
+   await putFile(path,await fileToB64(file),opts.message||("Upload image: "+safe));
+  }else{
+   let prepared;
+   const cached=opts.input&&opts.input._acplPrepared;
+   if(cached&&cached.file===file){say("Preparing photo…");prepared=await cached.promise}
+   else prepared=await prepareImageForUpload(file,{...opts,onStatus:msg=>say(msg)});
+   path=folder+"/"+Date.now()+"-"+prepared.name;
+   say("Uploading photo… ("+fmtMB(prepared.blob.size)+")");
+   await putFile(path,await fileToB64(prepared.blob),opts.message||("Upload photo: "+prepared.name));
+  }
+  say("Photo uploaded ✓ Saving…");
+  return path;
+ }catch(e){say(e.message||"Photo upload failed. Please try again.",false);throw e}
+}
+function wireImagePreview(input,previewImg,statusEl,opts={}){
+ if(!input)return;
+ if(previewImg&&previewImg.getAttribute("src"))previewImg.dataset.origSrc=previewImg.getAttribute("src");
+ input.addEventListener("change",async()=>{
+  const file=input.files&&input.files[0];
+  delete input._acplPrepared;
+  if(input._previewUrl){URL.revokeObjectURL(input._previewUrl);input._previewUrl=""}
+  if(!file)return;
+  if(opts.allowVideo&&isVideoFile(file)){
+   if(previewImg){if(previewImg.dataset.origSrc)previewImg.src=previewImg.dataset.origSrc;else previewImg.hidden=true}
+   setUploadStatus(statusEl,"Video selected ✓ "+fmtMB(file.size)+" — tap "+(opts.actionLabel||"Save")+".");
+   return;
+  }
+  if(!isImageFile(file)){
+   setUploadStatus(statusEl,"That file is not a photo/image. Please choose a JPG, PNG or iPhone HEIC photo.",false);
+   return;
+  }
+  setUploadStatus(statusEl,"Preparing photo…");
+  const promise=prepareImageForUpload(file,opts);
+  input._acplPrepared={file,promise};
+  try{
+   const prepared=await promise;
+   if(input._acplPrepared&&input._acplPrepared.file!==file)return;
+   if(previewImg){input._previewUrl=URL.createObjectURL(prepared.blob);previewImg.src=input._previewUrl;previewImg.hidden=false}
+   setUploadStatus(statusEl,"Photo ready ✓ "+prepared.width+"×"+prepared.height+" · "+fmtMB(prepared.blob.size)+" — tap "+(opts.actionLabel||"Save")+" to upload.");
+  }catch(e){
+   if(input._acplPrepared&&input._acplPrepared.file===file)delete input._acplPrepared;
+   if(previewImg){if(previewImg.dataset.origSrc)previewImg.src=previewImg.dataset.origSrc;else previewImg.hidden=true}
+   setUploadStatus(statusEl,e.message,false);
+  }
+ });
+}
+
 
 let galAdminSeason=6;
 function galleryPanelHTML(unlocked){
@@ -850,8 +974,10 @@ function galleryPanelHTML(unlocked){
  <label>Category<select id="mCat"><option>General</option><option>Men's</option><option>Women's</option><option>Kids'</option><option>Senior Citizens</option><option>Ceremony</option></select></label></div>
  <div class="row"><label>Caption<input id="mCap" placeholder="e.g. Season 6 inauguration"></label>
  <label>Date<input id="mDate" type="date" value="${today}"></label></div>
- <label>Upload photo (≤12MB) or video file (≤40MB)<input id="mFile" type="file" accept="image/*,video/*"></label>
+ <label>Upload photo (iPhone HEIC/JPG/PNG — resized automatically) or video file (≤40MB)<input id="mFile" type="file" accept="image/*,video/*,.heic,.heif"></label>
  <label>…or video link (YouTube/Vimeo)<input id="mUrl" placeholder="https://youtube.com/watch?v=…"></label>
+ <img id="mPhotoPreview" class="upload-preview" alt="Selected photo preview" hidden>
+ <p class="upload-status" id="mPhotoStatus" aria-live="polite"></p>
  <button class="btn" id="mAdd" type="button">Add to gallery</button>
  <button class="btn ghost" id="seasonAdd" type="button">Add next season</button>
  </fieldset>
@@ -898,26 +1024,36 @@ function wireGalleryAdmin(unlocked){
  if(sel)sel.onchange=()=>{galAdminSeason=+sel.value;renderGalleryAdminList(unlocked)};
  renderGalleryAdminList(unlocked);
  if(!unlocked)return;
+ wireImagePreview($("#mFile"),$("#mPhotoPreview"),$("#mPhotoStatus"),{maxDim:1600,allowVideo:true,actionLabel:"Add to gallery"});
  const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
  $("#seasonAdd").onclick=async()=>{try{const next=Math.max(...seasons)+1;DATA.seasons=[...seasons,next];galAdminSeason=next;await saveData("Add Season "+next+" to ACPL site");status("Season "+next+" added ✓")}catch(e){status(e.message,false)}};
  $("#mAdd").onclick=async()=>{
-  try{status("Saving…");const season=+$("#mSeason").value,cap=$("#mCap").value.trim(),cat=$("#mCat").value,
+  const btn=$("#mAdd"),st=$("#mPhotoStatus");btn.disabled=true;
+  try{const season=+$("#mSeason").value,cap=$("#mCap").value.trim(),cat=$("#mCat").value,
    date=$("#mDate").value||new Date().toISOString().slice(0,10),url=$("#mUrl").value.trim(),file=$("#mFile").files[0];
    let item;
-   if(file){const isVid=file.type.startsWith("video");
-    if(!isVid&&!file.type.startsWith("image"))throw new Error("Please choose a photo or video file.");
-    const lim=isVid?40:12;
-    if(file.size>lim*1048576)throw new Error(`File too large — max ${lim}MB. Use a YouTube/Vimeo link for bigger videos.`);
-    const safe=file.name.replace(/[^\w.\-]+/g,"-");const path=`media/season-${season}/${Date.now()}-${safe}`;
-    await putFile(path,await fileToB64(file),`Add Season ${season} ${isVid?"video":"photo"}: ${cap||safe}`);
-    item={season,type:isVid?"video":"photo",src:path,caption:cap,category:cat,date};}
+   if(file){const isVid=isVideoFile(file);
+    if(isVid){
+     if(file.size>40*1048576)throw new Error("Video too large — max 40MB. Use a YouTube/Vimeo link for bigger videos.");
+     setUploadStatus(st,"Uploading video… ("+fmtMB(file.size)+")");
+     const safe=file.name.replace(/[^\w.\-]+/g,"-");const path=`media/season-${season}/${Date.now()}-${safe}`;
+     await putFile(path,await fileToB64(file),`Add Season ${season} video: ${cap||safe}`);
+     item={season,type:"video",src:path,caption:cap,category:cat,date};
+    }else if(isImageFile(file)){
+     const path=await uploadImageFile(file,`media/season-${season}`,{maxDim:1600,statusEl:st,input:$("#mFile"),message:`Add Season ${season} photo: ${cap||file.name}`});
+     item={season,type:"photo",src:path,caption:cap,category:cat,date};
+    }else throw new Error("Please choose a photo (JPG, PNG or iPhone HEIC) or a video file.");
+   }
    else if(url){
     if(!/youtube\.com|youtu\.be|vimeo\.com/i.test(url))throw new Error("Video link must be a YouTube or Vimeo link.");
     item={season,type:"video",url,caption:cap,category:cat,date};}
    else throw new Error("Choose a photo/video file or paste a YouTube/Vimeo link.");
    DATA.media=[...(DATA.media||[]),item];galAdminSeason=season;galSeason=season;
-   await saveData(`Gallery: add Season ${season} item`);status("Added to Season "+season+" gallery ✓ Live after Pages rebuilds (~1 min).");
-  }catch(e){status(e.message,false)}};
+   setUploadStatus(st,"Saving…");
+   await saveData(`Gallery: add Season ${season} item`);
+   localUploadStatus("#mPhotoStatus","Added to Season "+season+" gallery ✓ Live after Pages rebuilds (~1 min).");
+  }catch(e){setUploadStatus($("#mPhotoStatus"),e.message,false)}
+  finally{const b=$("#mAdd");if(b)b.disabled=false}};
 }
 function renderAdmin(){
  const root=$("#adminRoot");if(!root)return;
@@ -963,7 +1099,9 @@ function renderAdmin(){
  <p class="small">Add members with photo — they appear on the public ACPL Syndicate page after Pages rebuilds (~1 min).</p>
  <div class="row"><label>Name<input id="sName" placeholder="Member name"></label>
  <label>Role / designation<input id="sRole" placeholder="e.g. Founder, Treasurer"></label></div>
- <label>Photo (≤12MB)<input id="sPhoto" type="file" accept="image/*"></label>
+ <label>Photo (iPhone HEIC/JPG/PNG — resized automatically)<input id="sPhoto" type="file" accept="image/*,.heic,.heif"></label>
+ <img id="sPhotoPreview" class="upload-preview" alt="Selected photo preview" hidden>
+ <p class="upload-status" id="sPhotoStatus" aria-live="polite"></p>
  <button class="btn" id="sAdd" type="button">Add syndicate member</button>
  <div id="sList"></div><div id="cmsAdmin"></div>`;
  $("#tokClear").onclick=()=>{token="";localStorage.removeItem("acpl-gh-token");renderAdmin()};
@@ -978,42 +1116,49 @@ function renderAdmin(){
  const fl=$("#fList");
  fl.innerHTML=(DATA.fixturesExtra||[]).length?DATA.fixturesExtra.map((f,i)=>`<div class="admin-item"><span style="flex:1"><strong>${esc(f.code)}</strong> ${esc(f.title)} · ${esc(f.date||"")} ${esc(f.time||"")}</span><button class="btn danger" data-fdel="${i}" type="button">Delete</button></div>`).join(""):'<p class="small">No extra fixtures yet.</p>';
  fl.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=async()=>{try{DATA.fixturesExtra.splice(+b.dataset.fdel,1);await saveData("Fixtures: remove extra");status("Removed ✓")}catch(e){status(e.message,false)}});
-  async function uploadSyndPhoto(file){
-   if(!file.type.startsWith("image"))throw new Error("Syndicate photo must be an image file.");
-   if(file.size>12*1048576)throw new Error("Photo too large — max 12MB.");
-   const safe=file.name.replace(/[^\w.\-]+/g,"-");
-   const path=`media/syndicate/${Date.now()}-${safe}`;
-   await putFile(path,await fileToB64(file),"Syndicate: add member photo "+safe);
-   return path;
+  async function uploadSyndPhoto(file,statusEl,input){
+   return uploadImageFile(file,"media/syndicate",{maxDim:1000,statusEl:statusEl||null,input:input||null,message:"Syndicate: add member photo "+(file.name||"photo")});
   }
+  wireImagePreview($("#sPhoto"),$("#sPhotoPreview"),$("#sPhotoStatus"),{maxDim:1000,actionLabel:"Add syndicate member"});
   $("#sAdd").onclick=async()=>{
-   try{status("Saving…");const name=$("#sName").value.trim(),role=$("#sRole").value.trim(),file=$("#sPhoto").files[0];
-    if(!name)throw new Error("Member name is required.");
-    const photo=file?await uploadSyndPhoto(file):"syndicate-1.jpg";
+   const btn=$("#sAdd"),st=$("#sPhotoStatus");btn.disabled=true;
+   try{const name=$("#sName").value.trim(),role=$("#sRole").value.trim(),file=$("#sPhoto").files[0];
+    if(!name)throw new Error("Member name is required — add the name, then tap Add syndicate member again.");
+    if(!file)setUploadStatus(st,"Saving…");
+    const photo=file?await uploadSyndPhoto(file,st,$("#sPhoto")):"syndicate-1.jpg";
     DATA.syndicate=[...getSyndicate(),{id:"syn-"+Date.now(),name,role,photo}];
-    await saveData("Syndicate: add "+name);status(name+" added to ACPL Syndicate ✓ Live after Pages rebuilds (~1 min).");
-   }catch(e){status(e.message,false)}};
+    setUploadStatus(st,"Saving…");
+    await saveData("Syndicate: add "+name);
+    localUploadStatus("#sPhotoStatus",name+" added to ACPL Syndicate ✓ Live after Pages rebuilds (~1 min).");
+   }catch(e){setUploadStatus($("#sPhotoStatus"),e.message,false)}
+   finally{const b=$("#sAdd");if(b)b.disabled=false}};
   const sl=$("#sList"),members=getSyndicate();
-  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item"><img src="${esc(syndPhoto(m))}" alt="" style="object-position:${esc(m.pos||"50% 20%")}" onerror="this.onerror=null;this.src='syndicate-1.jpg'">
+  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item"><img data-simg="${i}" src="${esc(syndPhoto(m))}" alt="" style="object-position:${esc(m.pos||"50% 20%")}" onerror="this.onerror=null;this.src='syndicate-1.jpg'">
    <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
    <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
-   <input data-sphoto="${i}" type="file" accept="image/*" aria-label="Replace photo"></span>
+   <input data-sphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
+   <span class="upload-status" data-sphotostatus="${i}" aria-live="polite"></span></span>
    <button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
    <button class="btn ghost" data-sdown="${i}" type="button" title="Move down">↓</button>
    <button class="btn" data-ssave="${i}" type="button">Save</button>
    <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
    :'<p class="small">No syndicate members — the public page shows the default members.</p>';
+  sl.querySelectorAll("[data-sphoto]").forEach(inp=>{const i=+inp.dataset.sphoto;
+   wireImagePreview(inp,sl.querySelector(`[data-simg="${i}"]`),sl.querySelector(`[data-sphotostatus="${i}"]`),{maxDim:1000,actionLabel:"Save"})});
   sl.querySelectorAll("[data-ssave]").forEach(b=>b.onclick=async()=>{
-   const i=+b.dataset.ssave;
-   try{status("Saving…");const name=sl.querySelector(`[data-sname="${i}"]`).value.trim();
+   const i=+b.dataset.ssave,st=sl.querySelector(`[data-sphotostatus="${i}"]`);b.disabled=true;
+   try{const name=sl.querySelector(`[data-sname="${i}"]`).value.trim();
     if(!name)throw new Error("Member name is required.");
     DATA.syndicate=getSyndicate();
     DATA.syndicate[i].name=name;
     DATA.syndicate[i].role=sl.querySelector(`[data-srole="${i}"]`).value.trim();
-    const file=sl.querySelector(`[data-sphoto="${i}"]`).files[0];
-    if(file){DATA.syndicate[i].photo=await uploadSyndPhoto(file);delete DATA.syndicate[i].photoKey}
-    await saveData("Syndicate: update "+name);status(name+" updated ✓");
-   }catch(e){status(e.message,false)}});
+    const input=sl.querySelector(`[data-sphoto="${i}"]`),file=input.files[0];
+    if(file){DATA.syndicate[i].photo=await uploadSyndPhoto(file,st,input);delete DATA.syndicate[i].photoKey}
+    setUploadStatus(st,"Saving…");
+    await saveData("Syndicate: update "+name);
+    localUploadStatus(`[data-sphotostatus="${i}"]`,name+" updated ✓");
+   }catch(e){setUploadStatus(sl.querySelector(`[data-sphotostatus="${i}"]`),e.message,false)}
+   finally{const nb=document.querySelector(`[data-ssave="${i}"]`);if(nb)nb.disabled=false}});
   sl.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=async()=>{
    const i=+b.dataset.sdel,m=getSyndicate()[i];
    if(!confirm("Remove "+(m.name||"this member")+" from ACPL Syndicate?"))return;
@@ -1027,13 +1172,12 @@ function renderAdmin(){
  renderCmsAdmin();
 }
 /* ---------- site-wide CMS admin panels ---------- */
-async function uploadImage(file,folder){
- if(!file.type.startsWith("image"))throw new Error("Please choose an image file.");
- if(file.size>12*1048576)throw new Error("Image too large — max 12MB.");
- const safe=file.name.replace(/[^\w.\-]+/g,"-");
- const path=`media/${folder}/${Date.now()}-${safe}`;
- await putFile(path,await fileToB64(file),`Upload ${folder} image: ${safe}`);
- return path;
+async function uploadImage(file,folder,opts={}){
+ return uploadImageFile(file,`media/${folder}`,{
+  maxDim:opts.maxDim||(folder==="sponsors"?1200:1000),
+  preserveTransparency:folder==="sponsors",
+  ...opts,
+  message:opts.message||`Upload ${folder} image: ${file.name||"image"}`});
 }
 const catOpts=sel=>["M","W","K","S","C"].map(c=>`<option value="${c}" ${sel===c?"selected":""}>${CAT[c]}</option>`).join("");
 function fxEditor(f,prefix,i,official){
@@ -1097,16 +1241,19 @@ function renderCmsAdmin(){
  <label>Sub-heading<input id="chSub" value="${esc(c.chairmanSub)}"></label>
  <label>Heading<input id="chHeading" value="${esc(c.chairmanHeading)}"></label>
  <label>Body text<textarea id="chBody" rows="3">${esc(c.chairmanBody)}</textarea></label>
- <label>Replace chairman photo (≤12MB)<input id="chPhoto" type="file" accept="image/*"></label>
+ <label>Replace chairman photo (iPhone HEIC/JPG/PNG — resized automatically)<input id="chPhoto" type="file" accept="image/*,.heic,.heif"></label>
+ <img id="chPhotoPreview" class="upload-preview" alt="Selected photo preview" hidden>
+ <p class="upload-status" id="chPhotoStatus" aria-live="polite"></p>
  <button class="btn" id="chSave" type="button">Save Chairman Talks</button>
  </details>
  <details class="cms-panel"><summary>⭐ Sponsors</summary>
- <div id="spList">${sponsors.map((s,i)=>`<div class="admin-item"><img src="${esc(s.logo||"")}" alt="">
+ <div id="spList">${sponsors.map((s,i)=>`<div class="admin-item"><img data-spimg="${i}" src="${esc(s.logo||"")}" alt="">
  <span class="synd-edit"><input data-spname="${i}" value="${esc(s.name||"")}" placeholder="Sponsor name">
  <select data-spcat="${i}">${["Title","Gold","Co"].map(k=>`<option ${s.category===k?"selected":""}>${k}</option>`).join("")}</select>
  <input data-spdesc="${i}" value="${esc(s.desc||"")}" placeholder="Description">
- <input data-splogo="${i}" type="file" accept="image/*" aria-label="Replace logo">
- ${(s.logo2||s.logo2Key)?`<label class="small">Second logo (Thela &amp; Co.)<input data-splogo2="${i}" type="file" accept="image/*" aria-label="Replace second logo"></label>`:""}</span>
+ <input data-splogo="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace logo">
+ ${(s.logo2||s.logo2Key)?`<label class="small">Second logo (Thela &amp; Co.)<input data-splogo2="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace second logo"><img data-splogo2preview="${i}" class="upload-preview" alt="Selected second logo preview" hidden></label>`:""}
+ <span class="upload-status" data-spstatus="${i}" aria-live="polite"></span></span>
  <span style="display:grid;gap:6px"><button class="btn ghost" data-spup="${i}" type="button">↑</button>
  <button class="btn ghost" data-spdown="${i}" type="button">↓</button>
  <button class="btn" data-spsave="${i}" type="button">Save</button>
@@ -1115,7 +1262,9 @@ function renderCmsAdmin(){
  <div class="row"><label>Name<input id="spNewName" placeholder="Sponsor name"></label>
  <label>Category<select id="spNewCat"><option>Title</option><option>Gold</option><option selected>Co</option></select></label></div>
  <label>Description<input id="spNewDesc" placeholder="Description"></label>
- <label>Logo image (≤12MB)<input id="spNewLogo" type="file" accept="image/*"></label>
+ <label>Logo image (iPhone HEIC/JPG/PNG — resized automatically)<input id="spNewLogo" type="file" accept="image/*,.heic,.heif"></label>
+ <img id="spPhotoPreview" class="upload-preview" alt="Selected logo preview" hidden>
+ <p class="upload-status" id="spPhotoStatus" aria-live="polite"></p>
  <button class="btn" id="spAdd" type="button">Add sponsor</button>
  </details>
  <details class="cms-panel"><summary>👕 Teams</summary>
@@ -1129,10 +1278,20 @@ function renderCmsAdmin(){
  <div id="ppList">${people.map((p,i)=>`<div class="admin-item"><span class="synd-edit">
  <input data-ppname="${i}" value="${esc(p.name||"")}" placeholder="Name">
  <input data-pprole="${i}" value="${esc(p.role||"")}" placeholder="Role">
- <input data-ppphoto="${i}" type="file" accept="image/*" aria-label="Replace photo"></span>
+ <input data-ppphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
+ <img data-pppreview="${i}" class="upload-preview" alt="Selected photo preview" hidden>
+ <span class="upload-status" data-ppstatus="${i}" aria-live="polite"></span></span>
  <button class="btn" data-ppsave="${i}" type="button">Save</button></div>`).join("")}</div>
  </details>`;
  const q=s=>root.querySelector(s),qa=s=>root.querySelectorAll(s);
+ wireImagePreview(q("#chPhoto"),q("#chPhotoPreview"),q("#chPhotoStatus"),{maxDim:1000,actionLabel:"Save Chairman Talks"});
+ wireImagePreview(q("#spNewLogo"),q("#spPhotoPreview"),q("#spPhotoStatus"),{maxDim:1200,preserveTransparency:true,actionLabel:"Add sponsor"});
+ qa("[data-splogo]").forEach(inp=>{const i=+inp.dataset.splogo;
+  wireImagePreview(inp,q(`[data-spimg="${i}"]`),q(`[data-spstatus="${i}"]`),{maxDim:1200,preserveTransparency:true,actionLabel:"Save"})});
+ qa("[data-splogo2]").forEach(inp=>{const i=+inp.dataset.splogo2;
+  wireImagePreview(inp,q(`[data-splogo2preview="${i}"]`),q(`[data-spstatus="${i}"]`),{maxDim:1200,preserveTransparency:true,actionLabel:"Save"})});
+ qa("[data-ppphoto]").forEach(inp=>{const i=+inp.dataset.ppphoto;
+  wireImagePreview(inp,q(`[data-pppreview="${i}"]`),q(`[data-ppstatus="${i}"]`),{maxDim:1000,actionLabel:"Save"})});
  /* fixtures */
  qa("[data-ofxsave]").forEach(b=>b.onclick=async()=>{
   const i=+b.dataset.ofxsave,f=official[i],wrap=b.closest(".admin-item");
@@ -1182,10 +1341,12 @@ function renderCmsAdmin(){
    inaugurationLine:q("#cInauguration").value.trim()};
    await saveData("Content: home text");status("Home text saved ✓")}catch(e){status(e.message,false)}};
  q("#chSave").onclick=async()=>{
-  try{status("Saving…");const file=q("#chPhoto").files[0];
+  try{const input=q("#chPhoto"),file=input.files[0];
    DATA.content={...getContent(),chairmanSub:q("#chSub").value.trim(),chairmanHeading:q("#chHeading").value.trim(),chairmanBody:q("#chBody").value.trim()};
-   if(file)DATA.content.chairmanPhoto=await uploadImage(file,"chairman");
-   await saveData("Content: Chairman Talks");status("Chairman Talks saved ✓")}catch(e){status(e.message,false)}};
+   if(file)DATA.content.chairmanPhoto=await uploadImage(file,"chairman",{statusEl:q("#chPhotoStatus"),input});
+   setUploadStatus(q("#chPhotoStatus"),"Saving…");
+   await saveData("Content: Chairman Talks");
+   localUploadStatus("#chPhotoStatus","Chairman Talks saved ✓")}catch(e){localUploadStatus("#chPhotoStatus",e.message,false)}};
  /* sponsors */
  qa("[data-spsave]").forEach(b=>b.onclick=async()=>{
   const i=+b.dataset.spsave;
@@ -1193,11 +1354,13 @@ function renderCmsAdmin(){
    DATA.sponsors[i]={...DATA.sponsors[i],name:q(`[data-spname="${i}"]`).value.trim(),
     category:q(`[data-spcat="${i}"]`).value,desc:q(`[data-spdesc="${i}"]`).value.trim()};
    if(!DATA.sponsors[i].name)throw new Error("Sponsor name is required.");
-   const file=q(`[data-splogo="${i}"]`).files[0];
-   if(file)DATA.sponsors[i].logo=await uploadImage(file,"sponsors");
-   const file2=q(`[data-splogo2="${i}"]`)?.files[0];
-   if(file2){DATA.sponsors[i].logo2=await uploadImage(file2,"sponsors");delete DATA.sponsors[i].logo2Key;delete DATA.sponsors[i].logo2Removed}
-   await saveData("Sponsors: edit "+DATA.sponsors[i].name);status("Sponsor saved ✓")}catch(e){status(e.message,false)}});
+   const logoInput=q(`[data-splogo="${i}"]`),file=logoInput.files[0],st=q(`[data-spstatus="${i}"]`);
+   if(file)DATA.sponsors[i].logo=await uploadImage(file,"sponsors",{statusEl:st,input:logoInput});
+   const logo2Input=q(`[data-splogo2="${i}"]`),file2=logo2Input?.files[0];
+   if(file2){DATA.sponsors[i].logo2=await uploadImage(file2,"sponsors",{statusEl:st,input:logo2Input});delete DATA.sponsors[i].logo2Key;delete DATA.sponsors[i].logo2Removed}
+   setUploadStatus(st,"Saving…");
+   await saveData("Sponsors: edit "+DATA.sponsors[i].name);
+   localUploadStatus(`[data-spstatus="${i}"]`,"Sponsor saved ✓")}catch(e){localUploadStatus(`[data-spstatus="${i}"]`,e.message,false)}});
  qa("[data-spdel]").forEach(b=>b.onclick=async()=>{
   const i=+b.dataset.spdel,s=getSponsors()[i];
   if(!confirm("Delete sponsor "+(s.name||"")+"?"))return;
@@ -1208,11 +1371,13 @@ function renderCmsAdmin(){
  qa("[data-spup]").forEach(b=>b.onclick=()=>moveSpon(+b.dataset.spup,-1));
  qa("[data-spdown]").forEach(b=>b.onclick=()=>moveSpon(+b.dataset.spdown,1));
  q("#spAdd").onclick=async()=>{
-  try{status("Saving…");const name=q("#spNewName").value.trim();if(!name)throw new Error("Sponsor name is required.");
-   const file=q("#spNewLogo").files[0];
-   const logo=file?await uploadImage(file,"sponsors"):"";
+  try{const name=q("#spNewName").value.trim();if(!name)throw new Error("Sponsor name is required.");
+   const input=q("#spNewLogo"),file=input.files[0];
+   const logo=file?await uploadImage(file,"sponsors",{statusEl:q("#spPhotoStatus"),input}):"";
    DATA.sponsors=[...getSponsors(),{id:"spon-"+Date.now(),name,category:q("#spNewCat").value,desc:q("#spNewDesc").value.trim(),logo}];
-   await saveData("Sponsors: add "+name);status(name+" added ✓")}catch(e){status(e.message,false)}};
+   setUploadStatus(q("#spPhotoStatus"),"Saving…");
+   await saveData("Sponsors: add "+name);
+   localUploadStatus("#spPhotoStatus",name+" added ✓")}catch(e){localUploadStatus("#spPhotoStatus",e.message,false)}};
  /* teams */
  q("#tmSave").onclick=async()=>{
   try{DATA.teams=getTeams().map((t,i)=>({...t,name:q(`[data-tmname="${i}"]`).value.trim(),
@@ -1225,9 +1390,11 @@ function renderCmsAdmin(){
   try{status("Saving…");DATA.people=getPeople();
    DATA.people[i]={...DATA.people[i],name:q(`[data-ppname="${i}"]`).value.trim(),role:q(`[data-pprole="${i}"]`).value.trim()};
    if(!DATA.people[i].name)throw new Error("Name is required.");
-   const file=q(`[data-ppphoto="${i}"]`).files[0];
-   if(file)DATA.people[i].photo=await uploadImage(file,"people");
-   await saveData("People: edit "+DATA.people[i].name);status("Saved ✓")}catch(e){status(e.message,false)}});
+   const input=q(`[data-ppphoto="${i}"]`),file=input.files[0],st=q(`[data-ppstatus="${i}"]`);
+   if(file)DATA.people[i].photo=await uploadImage(file,"people",{statusEl:st,input});
+   setUploadStatus(st,"Saving…");
+   await saveData("People: edit "+DATA.people[i].name);
+   localUploadStatus(`[data-ppstatus="${i}"]`,"Saved ✓")}catch(e){localUploadStatus(`[data-ppstatus="${i}"]`,e.message,false)}});
 }
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Could not load parser library"));document.head.appendChild(s)})}
 function rowsToFixtures(rows){
