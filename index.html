@@ -638,7 +638,7 @@ const CAT={M:"Men's",W:"Women's",K:"Kids'",S:"Senior Citizens",C:"Ceremony"};
 const DAYS={8:"Fri 8 Jan 2027",9:"Sat 9 Jan 2027",10:"Sun 10 Jan 2027"};
 const FALLBACK={media:[],fixturesExtra:[],fixtureLinks:{},seasons:[1,2,3,4,5,6],syndicate:[],content:{},fixtureOverrides:{},news:[],teams:[],sponsors:[],people:[]};
 let DATA=structuredClone(FALLBACK);
-async function loadData(){try{const r=await fetch("data.json",{cache:"no-store"});if(r.ok){const d=await r.json();DATA={...structuredClone(FALLBACK),...d}}}catch(e){}
+async function loadData(){try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const d=await r.json();DATA={...structuredClone(FALLBACK),...d}}}catch(e){}
  renderAll();updateRail()}
 let fxCat="all";
 function allFixtures(){
