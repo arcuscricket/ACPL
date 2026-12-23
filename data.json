@@ -365,6 +365,13 @@
       "name": "ACPL SEASON 2 (Men)",
       "url": "https://cricheroes.com/tournament/599849/acplarcus-cricket-premiere-league-season-2/matches/past-matches",
       "id": "599849"
+    },
+    {
+      "season": 3,
+      "category": "Women",
+      "name": "ACPL SEASON 3 (Women)",
+      "url": "https://cricheroes.com/tournament/807294/acpl-season-1-women/matches/past-matches",
+      "id": "807294"
     }
   ],
   "seasonMatches": [
