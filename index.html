@@ -122,15 +122,37 @@ section.card>*{position:relative;z-index:1}section.card>.sil{z-index:0}
 .team img{width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid var(--line)}
 .team h3{margin:10px 0 4px;font-family:Marcellus,serif}.team p{color:var(--muted);margin:0;font-size:14px}
 .cat{font-family:Cinzel,serif;color:var(--navy);letter-spacing:.12em;margin:26px 0 4px;display:flex;align-items:center;gap:12px}.cat:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--gold2),transparent)}
-.spon{position:relative;border:2px solid transparent;border-radius:22px;padding:24px 20px 20px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(150deg,#d4a017,#fff0b3,#1447c8,#d4a017) border-box;text-align:center;color:#101828;overflow:hidden;box-shadow:0 16px 38px rgba(11,42,91,.16);animation:sponFloat 5.5s ease-in-out infinite;transition:transform .35s}
-.spon:nth-child(2){animation-delay:.7s}.spon:nth-child(3){animation-delay:1.4s}
-.spon:hover{transform:translateY(-7px) rotateX(4deg) rotateY(-4deg) scale(1.02)}
-.spon:before{content:"✦";position:absolute;top:10px;right:14px;color:#d4a017;font-size:17px;animation:sparkle 2.6s ease-in-out infinite}
-.spon:after{content:"";position:absolute;top:-40%;bottom:-40%;left:-30%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,240,179,.75),transparent);transform:skewX(-18deg);animation:sponShine 4.8s ease-in-out infinite;pointer-events:none}
-@keyframes sponFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.012)}}
-@keyframes sponShine{0%,55%{left:-35%}85%,100%{left:125%}}
+.spon{position:relative;border:2px solid transparent;border-radius:22px;padding:24px 20px 20px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(150deg,#d4a017,#fff0b3,#1447c8,#d4a017) border-box;text-align:center;color:#101828;overflow:hidden;box-shadow:0 16px 38px rgba(11,42,91,.16);transition:transform .35s,box-shadow .35s;transform-style:preserve-3d;will-change:transform,opacity}
+.spon:hover{transform:translateY(-7px) rotateX(5deg) rotateY(-5deg) scale(1.025);box-shadow:0 26px 54px rgba(212,160,23,.38),0 0 0 1px rgba(255,209,102,.65),0 0 42px rgba(255,209,102,.45)}
+.spon:before{content:"✦";position:absolute;top:10px;right:14px;color:#d4a017;font-size:17px;animation:sparkle 2.6s ease-in-out infinite;z-index:3}
+.spon:after{content:"";position:absolute;top:-40%;bottom:-40%;left:-35%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,240,179,.85),transparent);transform:skewX(-18deg);pointer-events:none;z-index:2}
+.spon.play:after{animation:sponShine 1.5s ease-in-out calc(var(--d,0s) + .35s) both,sponShine 5.2s ease-in-out calc(var(--d,0s) + 2.6s) infinite}
+@keyframes sponShine{0%{left:-35%}100%{left:130%}}
 @keyframes sparkle{0%,100%{opacity:.25;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(40deg)}}
-.spon img{height:92px;object-fit:contain;max-width:88%}.spon.title img{height:118px}.spon h3{margin:10px 0 4px;color:#0b2a5b}.spon p{color:#475467;margin:0;font-size:14px}
+/* cinematic sponsor reveal (film-style materialise) */
+.spon-armed .spon{opacity:0}
+.spon.play{opacity:1;animation:sponReveal 1.15s cubic-bezier(.16,.84,.3,1.12) var(--d,0s) backwards}
+@keyframes sponReveal{0%{opacity:0;transform:perspective(900px) translateY(46px) scale(.72) rotateY(-38deg) rotateX(8deg)}55%{opacity:1;transform:perspective(900px) translateY(-8px) scale(1.045) rotateY(7deg)}78%{transform:perspective(900px) translateY(3px) scale(.995) rotateY(-2deg)}100%{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotateY(0)}}
+.spon img{height:92px;object-fit:contain;max-width:88%;position:relative;z-index:1;filter:drop-shadow(0 10px 16px rgba(11,42,91,.22));transition:filter .35s,transform .35s}
+.spon.title img{height:142px}.spon.gold img{height:112px}
+.spon.play img{animation:logoIn 1.15s cubic-bezier(.16,.84,.3,1.12) var(--d,0s) both,logoFloat 5.5s ease-in-out calc(var(--d,0s) + 1.2s) infinite}
+@keyframes logoIn{0%{opacity:0;transform:scale(.55) rotateY(72deg);filter:drop-shadow(0 0 0 rgba(255,209,102,0)) brightness(1.9)}55%{opacity:1;transform:scale(1.09) rotateY(-8deg);filter:drop-shadow(0 0 30px rgba(255,209,102,.95)) brightness(1.18)}100%{opacity:1;transform:scale(1) rotateY(0);filter:drop-shadow(0 10px 16px rgba(11,42,91,.22))}}
+@keyframes logoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.018)}}
+.spon:hover img{filter:drop-shadow(0 0 26px rgba(255,209,102,.9)) drop-shadow(0 12px 18px rgba(11,42,91,.25))}
+.spon .glow{position:absolute;left:50%;top:42%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:radial-gradient(circle,rgba(255,224,130,.85),rgba(255,209,102,.32) 45%,transparent 70%);opacity:0;pointer-events:none;z-index:0}
+.spon.play .glow{animation:bloom 1.6s ease-out var(--d,0s) both}
+@keyframes bloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}35%{opacity:1}100%{opacity:.28;transform:translate(-50%,-50%) scale(1.25)}}
+.spon .spark{position:absolute;left:50%;top:42%;width:7px;height:7px;margin:-3px;border-radius:50%;background:radial-gradient(circle,#fff7d6,#ffd166 60%,transparent);opacity:0;pointer-events:none;z-index:3}
+.spon.play .spark{animation:burst 1.25s cubic-bezier(.17,.84,.44,1) calc(var(--d,0s) + .28s) both}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.15)}}
+.spon h3,.spon p,.spon-cat{position:relative;z-index:1}
+.spon.play h3,.spon.play p,.spon.play .spon-cat{animation:riseIn .8s ease calc(var(--d,0s) + .45s) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cat .cat-word{display:inline-block}
+.spon-armed .cat .cat-word{opacity:0}
+.spon-armed.play .cat .cat-word{opacity:1;animation:catIn .85s cubic-bezier(.2,.8,.25,1.1) calc(var(--cd,0s) + var(--wi,0)*.13s) backwards}
+@keyframes catIn{0%{opacity:0;transform:translateY(20px) scale(.85);letter-spacing:.3em}60%{opacity:1;text-shadow:0 0 22px rgba(255,209,102,.95)}100%{opacity:1;transform:none;text-shadow:0 0 0 transparent}}
+.spon h3{margin:10px 0 4px;color:#0b2a5b}.spon p{color:#475467;margin:0;font-size:14px}
 .spon-cat{display:inline-block;background:linear-gradient(135deg,#0b2a5b,#1447c8);color:#ffd166;border:1px solid #d4a017;font-family:Cinzel,serif;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;border-radius:999px;padding:5px 13px;margin-bottom:14px}
 .spon.gold .spon-cat{background:linear-gradient(135deg,#9a6a00,#d4a017);color:#0b2a5b}
 .spon.co .spon-cat{background:#e8efff;color:#0b2a5b;border-color:#1447c8}
@@ -184,7 +206,7 @@ footer a{color:var(--ink);text-decoration:none;font-family:Marcellus,serif}foote
 .cursor{position:fixed;width:14px;height:14px;border:2px solid var(--blue);border-radius:50%;pointer-events:none;z-index:120;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:normal}
 @media(hover:none){.cursor{display:none}}
 @media(max-width:640px){header{gap:7px;padding:7px 9px;inset:8px calc(var(--rail) + 8px) auto 8px}.brand{gap:6px}.brand .crest{width:38px;height:38px}.brand .word{font-size:18px;letter-spacing:.08em}.theme .track{width:44px}[data-theme=dark] .theme .ball{left:21px}.theme .ball{width:18px;height:18px}.login-btn{padding:7px 9px;font-size:12px}.menu-btn{padding:8px 11px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.spon-armed .spon,.spon-armed .cat .cat-word{opacity:1!important}}
 </style></head>
 <body>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
@@ -365,7 +387,7 @@ footer a{color:var(--ink);text-decoration:none;font-family:Marcellus,serif}foote
   <form id="footSub" class="foot-sub"><label for="footSubEmail">Subscribe for ACPL updates</label>
    <div class="sub-row"><input id="footSubEmail" type="email" placeholder="Your email id" required><button class="btn" type="submit">Subscribe</button></div>
    <p class="small" id="footSubMsg"></p></form>
-  <p>© AD 02 ✦ Copyright AD 02</p>
+  <p>© ACPL ✦ Arcus Cricket Premier League</p>
  </footer>
 </main>
 
@@ -397,7 +419,7 @@ footer a{color:var(--ink);text-decoration:none;font-family:Marcellus,serif}foote
    <article class="person"><img data-img="DINESH" alt="Dinesh Patil"><div><h3>Dinesh Patil</h3><p>Design, Contributor</p></div></article>
   </div>
  </section>
- <footer><p><a href="#home">← Back to home</a></p><p>© AD 02 ✦ Copyright AD 02</p></footer>
+ <footer><p><a href="#home">← Back to home</a></p><p>© ACPL ✦ Arcus Cricket Premier League</p></footer>
 </main>
 <div class="auth-modal" id="authModal" hidden role="dialog" aria-label="Login, sign up or subscribe">
  <div class="auth-box">
@@ -501,6 +523,48 @@ tick();setInterval(tick,1000);
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 $$(".reveal").forEach(el=>io.observe(el));
+/* cinematic sponsor reveal: stagger Title -> Gold -> Co, replay on re-entry */
+(function(){
+ const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const delays={title:0,gold:.4,co:.85};
+ $$("#season-sponsors,#sponsors").forEach(sec=>{
+  if(!sec)return;
+  let coIdx=0;
+  sec.querySelectorAll(".cat").forEach((cat,i)=>{
+   cat.style.setProperty("--cd",(i===0?0:i===1?.4:.85)+"s");
+   cat.innerHTML=cat.textContent.trim().split(/\s+/).map((w,wi)=>`<span class="cat-word" style="--wi:${wi}">${w}</span>`).join(" ");
+  });
+  sec.querySelectorAll(".spon").forEach(card=>{
+   const kind=card.classList.contains("title")?"title":card.classList.contains("gold")?"gold":"co";
+   const d=delays[kind]+(kind==="co"?coIdx++*.28:0);
+   card.style.setProperty("--d",d+"s");
+   const glow=document.createElement("span");glow.className="glow";glow.setAttribute("aria-hidden","true");card.prepend(glow);
+   for(let i=0;i<12;i++){
+    const sp=document.createElement("span");sp.className="spark";sp.setAttribute("aria-hidden","true");
+    const a=(i/12)*Math.PI*2, r=95+((i*37)%70);
+    sp.style.setProperty("--x",Math.round(Math.cos(a)*r)+"px");
+    sp.style.setProperty("--y",Math.round(Math.sin(a)*r*.72)+"px");
+    card.appendChild(sp);
+   }
+  });
+  if(reduced)return;
+  sec.classList.add("spon-armed");
+  const sio=new IntersectionObserver(es=>es.forEach(e=>{
+   if(e.isIntersecting){
+    sec.classList.remove("play");
+    sec.querySelectorAll(".spon").forEach(c=>c.classList.remove("play"));
+    void sec.offsetWidth;
+    sec.classList.add("play");
+    sec.querySelectorAll(".spon").forEach(c=>c.classList.add("play"));
+   }else{
+    sec.classList.remove("play");
+    sec.querySelectorAll(".spon").forEach(c=>c.classList.remove("play"));
+   }
+  }),{threshold:.14});
+  sio.observe(sec);
+ });
+})();
+
 /* cursor */
 addEventListener("pointermove",e=>{const c=$("#cursor");c.style.left=e.clientX+"px";c.style.top=e.clientY+"px";
  c.style.width=c.style.height=e.target.closest("a,button,.team,.fx")?"34px":"14px"});
@@ -584,7 +648,7 @@ function openLight(m){const b=$("#lbBody");
 $("#lbClose").onclick=()=>{$("#lightbox").hidden=true;$("#lbBody").innerHTML=""};
 $("#lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")$("#lbClose").click()});
 /* ---------- ADMIN (GitHub-backed) ---------- */
-const REPO="omkarsinha4/ACPL", API="https://api.github.com/repos/"+REPO;
+const REPO="arcuscricket/ACPL", API="https://api.github.com/repos/"+REPO;
 let token=localStorage.getItem("acpl-gh-token")||"";
 const b64enc=s=>btoa(unescape(encodeURIComponent(s)));
 const b64dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
