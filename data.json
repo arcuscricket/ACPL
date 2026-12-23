@@ -344,6 +344,13 @@
       "name": "ACPL SEASON 4 (Women)",
       "url": "https://cricheroes.com/tournament/1251864/arcus-cricket-premier-league-season-4womens/matches/past-matches",
       "id": "1251864"
+    },
+    {
+      "season": 1,
+      "category": "Men",
+      "name": "ACPL SEASON 1 (Men)",
+      "url": "https://cricheroes.com/tournament/483803/acpl-arcus-cricket-premiere-league-season-1/matches/past-matches",
+      "id": "483803"
     }
   ],
   "seasonMatches": [
