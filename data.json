@@ -337,6 +337,13 @@
       "name": "ACPL SEASON 4 (Kids)",
       "url": "https://cricheroes.com/tournament/1262199/arcus-cricket-premier-league-season-4kids/matches/past-matches",
       "id": "1262199"
+    },
+    {
+      "season": 4,
+      "category": "Women",
+      "name": "ACPL SEASON 4 (Women)",
+      "url": "https://cricheroes.com/tournament/1251864/arcus-cricket-premier-league-season-4womens/matches/past-matches",
+      "id": "1251864"
     }
   ],
   "seasonMatches": [
