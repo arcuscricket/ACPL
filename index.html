@@ -800,7 +800,7 @@ function renderGallery(){
  $$("#galFilters button").forEach(b=>b.onclick=()=>{galSeason=+b.dataset.s;renderGallery()});
  const items=(DATA.media||[]).filter(m=>+m.season===galSeason);
  $("#galList").innerHTML=items.length?`<div class="gal">${items.map((m,i)=>`<figure data-i="${i}">${m.type==="video"?(m.url&&/youtube|vimeo/.test(m.url)?`<div style="height:180px;display:grid;place-items:center;font-size:44px">▶️</div>`:`<video src="${esc(m.src||m.url)}" muted preload="metadata"></video>`):`<img src="${esc(m.src||m.url)}" alt="${esc(m.caption||"ACPL photo")}" loading="lazy">`}<figcaption>${esc(m.caption||"")}${m.category?" · "+esc(m.category):""}</figcaption></figure>`).join("")}</div>`
- :`<div class="empty">No photos or videos yet for Season ${galSeason}.<br>Admin can add them from the Admin section.</div>`;
+ :`<div class="empty">No photos or videos yet for Season ${galSeason}.</div>`;
  $$("#galList figure").forEach((fig,i)=>fig.onclick=()=>openLight(items[i]));
  const dl=(DATA.driveLinks||{})[galSeason];
  if(dl)$("#galList").insertAdjacentHTML("beforeend",`<p style="text-align:center;margin-top:16px"><a class="pill primary" href="${esc(dl)}" target="_blank" rel="noopener">📁 View all Season ${galSeason} photos on Google Drive</a></p>`);
