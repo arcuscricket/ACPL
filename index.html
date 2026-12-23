@@ -173,6 +173,17 @@ section.card>*{position:relative;z-index:1}section.card>.sil{z-index:0}
 .gal figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg2)}
 .gal img,.gal video{width:100%;height:180px;object-fit:cover;display:block}
 .gal figcaption{padding:10px 12px;color:var(--muted);font-size:14px}
+.season-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px;margin-top:16px}
+.match-card{border:1.5px solid var(--gold2);border-radius:18px;padding:16px;background:var(--bg2);box-shadow:var(--shadow)}
+.match-chip{display:inline-block;background:linear-gradient(135deg,#0b2a5b,#1447c8);color:#fff;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.match-result{color:var(--gold);font-weight:800;margin:10px 0 4px;font-size:16px}
+.match-meta{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.match-team{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-weight:700}
+.match-team .score{font-weight:800;white-space:nowrap;font-size:17px}
+.match-card details{margin-top:10px}.match-card summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:13.5px}
+.match-card details .small{margin:8px 0}
+.champ-banner{background:linear-gradient(120deg,#f5c542,#d4a017 55%,#9a6a00);color:#231a00;border-radius:18px;padding:18px 20px;text-align:center;font-family:Cinzel,serif;font-weight:900;letter-spacing:.05em;font-size:clamp(17px,3vw,24px);box-shadow:var(--shadow);margin:16px 0 4px}
+.champ-banner small{display:block;font-family:Inter,sans-serif;font-weight:700;letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-bottom:4px}
 .empty{border:1.5px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted);margin-top:16px}
 input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);margin:5px 0 12px}
 label{font-weight:700;font-size:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}
@@ -377,6 +388,16 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
   <p class="small">Source: ArcusVerse archive leaderboards (batting, bowling, fielding, MVP), ACPL Seasons 1–5 (Men's). Top 30 per season/category; All seasons shows career aggregates (averages, economy and strike rates recomputed from career totals). 30s are not recorded in the source data.</p>
  </section>
 
+
+ <section class="card reveal" id="seasons">
+  <span class="chip">Match Archive</span><h2>ACPL <span class="o">Seasons</span></h2>
+  <p class="sub">Every season, every match — results and scorecards by season and category.</p>
+  <div class="filters" id="seasonFilters" aria-label="Season"></div>
+  <div class="filters" id="seasonCatFilters" aria-label="Category"></div>
+  <div id="seasonChamp"></div>
+  <div id="seasonMatches"></div>
+ </section>
+
  <section class="card reveal" id="news">
   <span class="chip">League Desk</span><h2>Recent <span class="o">news</span></h2>
   <div class="grid" id="newsGrid">
@@ -528,7 +549,7 @@ function syncTheme(){$("#themeLbl").textContent=document.documentElement.dataset
 syncTheme();
 $("#themeBtn").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";localStorage.setItem("acpl-theme",d.dataset.theme);syncTheme()};
 /* menu */
-const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["News","#news"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
+const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["SEASONS","#seasons"],["News","#news"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
 $("#menuGrid").innerHTML=MENU.map((m,i)=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""} style="transition-delay:${i*35}ms"><span>${m[0]}</span><small>${String(i+1).padStart(2,"0")}</small></a>`).join("");
 $("#footNav").innerHTML=MENU.map(m=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""}>${m[0]}</a>`).join("");
 const overlay=$("#overlay");
@@ -536,7 +557,7 @@ function setMenu(open){overlay.classList.toggle("open",open);$("#menuBtn").setAt
 $("#menuBtn").onclick=()=>setMenu(true);$("#menuClose").onclick=()=>setMenu(false);
 overlay.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
 /* routing: every menu item is its own page */
-const PAGES=["match-centre","live-scores","fixtures","teams","stats","news","gallery","sponsors","syndicate","chairman","admin"];
+const PAGES=["match-centre","live-scores","fixtures","teams","stats","seasons","news","gallery","sponsors","syndicate","chairman","admin"];
 PAGES.forEach(id=>{const el=document.getElementById(id);if(el){const b=document.createElement("a");b.className="pill page-back";b.href="#home";b.textContent="← Back to home";el.prepend(b)}});
 let homeScroll=0;
 function route(){
@@ -641,7 +662,7 @@ rail.addEventListener("keydown",e=>{if(e.key==="ArrowDown")scrollBy({top:innerHe
 const FIXTURES=[[8,"1:00–2:00 PM","Ceremony","Inauguration","C"],[8,"2:00–3:10 PM","M1","Royal Challengers vs Royal Warriors","M"],[8,"3:15–4:25 PM","M2","Vikings vs Strikers","M"],[8,"4:30–5:40 PM","M3","Phoenix vs Mavericks","M"],[8,"5:45–6:40 PM","W1","Sheroes vs Valkyries","W"],[8,"6:45–7:55 PM","M4","Vikings vs Royal Warriors","M"],[8,"8:00–9:10 PM","M5","Mavericks vs Strikers","M"],[8,"9:15–10:25 PM","M6","Royal Challengers vs Phoenix","M"],[8,"10:30–11:40 PM","M7","Vikings vs Mavericks","M"],[9,"8:00–9:10 AM","M8","Royal Warriors vs Phoenix","M"],[9,"9:20–10:30 AM","M9","Strikers vs Royal Challengers","M"],[9,"10:40–11:35 AM","W2","Valkyries vs Golden Falcons","W"],[9,"11:45 AM–12:55 PM","M10","Vikings vs Phoenix","M"],[9,"1:05–2:15 PM","M11","Royal Warriors vs Strikers","M"],[9,"2:25–3:20 PM","W3","Golden Falcons vs Sheroes","W"],[9,"3:30–4:40 PM","M12","Mavericks vs Royal Challengers","M"],[9,"4:50–5:45 PM","W4","Sheroes vs Valkyries","W"],[9,"5:55–7:05 PM","M13","Strikers vs Phoenix","M"],[9,"7:15–8:25 PM","M14","Vikings vs Royal Challengers","M"],[9,"8:35–9:30 PM","W5","Valkyries vs Golden Falcons","W"],[9,"9:40–10:50 PM","M15","Mavericks vs Royal Warriors","M"],[10,"8:00–8:55 AM","K1","Pitch Breakers vs Arcus Dynamites","K"],[10,"9:00–9:55 AM","K2","Arcus Dynamites vs Arcus Avengers","K"],[10,"10:00–10:55 AM","W6","Golden Falcons vs Sheroes","W"],[10,"11:00–11:55 AM","K3","Arcus Avengers vs Pitch Breakers","K"],[10,"12:00–12:55 PM","K4","Pitch Breakers vs Arcus Dynamites","K"],[10,"1:00–1:55 PM","K5","Arcus Dynamites vs Arcus Avengers","K"],[10,"2:00–2:55 PM","K6","Arcus Avengers vs Pitch Breakers","K"],[10,"3:00–4:10 PM","Q1","Men's Qualifier 1 – 1st vs 2nd","M"],[10,"4:15–5:25 PM","E1","Men's Eliminator 1 – 3rd vs 4th","M"],[10,"5:30–6:25 PM","KF","Kids' Final – Top 2 teams","K"],[10,"6:30–7:40 PM","Q2","Men's Qualifier 2 – Q1 loser vs E1 winner","M"],[10,"7:45–8:30 PM","SC1","Senior Citizens exhibition match","S"],[10,"8:35–9:30 PM","WF","Women's Final – Top 2 teams","W"],[10,"9:35–10:45 PM","MF","Men's Grand Final – Q1 winner vs Q2 winner","M"],[10,"10:45–11:45 PM","Ceremony","Presentation ceremony","C"]];
 const CAT={M:"Men's",W:"Women's",K:"Kids'",S:"Senior Citizens",C:"Ceremony"};
 const DAYS={8:"Fri 8 Jan 2027",9:"Sat 9 Jan 2027",10:"Sun 10 Jan 2027"};
-const FALLBACK={media:[],fixturesExtra:[],fixtureLinks:{},seasons:[1,2,3,4,5,6],syndicate:[],content:{},fixtureOverrides:{},news:[],teams:[],sponsors:[],people:[]};
+const FALLBACK={media:[],fixturesExtra:[],fixtureLinks:{},seasons:[1,2,3,4,5,6],syndicate:[],content:{},fixtureOverrides:{},news:[],teams:[],sponsors:[],people:[],tournaments:[{"season":5,"category":"Men","name":"ACPL SEASON 5 (Men)","url":"https://cricheroes.com/tournament/1818512/acpl-season-5-men/matches/past-matches","id":"1818512"}],seasonMatches:[{"season":5,"category":"Men","matchId":"21810624","stage":"Final","date":"26-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Warriors","score1":"83/1","team2":"Royal Challengers","score2":"20/8","result":"Royal Warriors won by 63 runs","url":"https://cricheroes.com/scorecard/21810624"},{"season":5,"category":"Men","matchId":"21810584","stage":"Qualifier 2","date":"26-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"PHOENIX","score1":"26/8","team2":"Royal Challengers","score2":"27/0","result":"Royal Challengers won by 8 wickets","url":"https://cricheroes.com/scorecard/21810584"},{"season":5,"category":"Men","matchId":"21810527","stage":"Eliminator","date":"26-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Vikings","score1":"36/8","team2":"PHOENIX","score2":"42/3","result":"PHOENIX won by 5 wickets","url":"https://cricheroes.com/scorecard/21810527"},{"season":5,"category":"Men","matchId":"21810495","stage":"Qualifier 1","date":"26-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Warriors","score1":"66/3","team2":"Royal Challengers","score2":"58/5","result":"Royal Warriors won by 8 runs","url":"https://cricheroes.com/scorecard/21810495"},{"season":5,"category":"Men","matchId":"21809631","stage":"League","date":"26-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"PHOENIX","score1":"35/7","team2":"Royal Challengers","score2":"36/5","result":"Royal Challengers won by 3 wickets","url":"https://cricheroes.com/scorecard/21809631"},{"season":5,"category":"Men","matchId":"21809326","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Deccan Knights","score1":"59/5","team2":"MAVERICKS","score2":"47/7","result":"Deccan Knights won by 12 runs","url":"https://cricheroes.com/scorecard/21809326"},{"season":5,"category":"Men","matchId":"21809297","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"PHOENIX","score1":"29/8","team2":"Royal Warriors","score2":"30/2","result":"Royal Warriors won by 6 wickets","url":"https://cricheroes.com/scorecard/21809297"},{"season":5,"category":"Men","matchId":"21809278","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Vikings","score1":"76/4","team2":"STRIKERS","score2":"77/4","result":"STRIKERS won by 4 wickets","url":"https://cricheroes.com/scorecard/21809278"},{"season":5,"category":"Men","matchId":"21809240","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Deccan Knights","score1":"51/5","team2":"Royal Challengers","score2":"52/2","result":"Royal Challengers won by 6 wickets","url":"https://cricheroes.com/scorecard/21809240"},{"season":5,"category":"Men","matchId":"21809217","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Vikings","score1":"52/7","team2":"Royal Warriors","score2":"45/7","result":"Vikings won by 7 runs","url":"https://cricheroes.com/scorecard/21809217"},{"season":5,"category":"Men","matchId":"21809174","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"PHOENIX","score1":"59/5","team2":"MAVERICKS","score2":"51/6","result":"PHOENIX won by 8 runs","url":"https://cricheroes.com/scorecard/21809174"},{"season":5,"category":"Men","matchId":"21809079","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"STRIKERS","score1":"35/8","team2":"Royal Challengers","score2":"39/6","result":"Royal Challengers won by 2 wickets","url":"https://cricheroes.com/scorecard/21809079"},{"season":5,"category":"Men","matchId":"21809050","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Deccan Knights","score1":"63/8","team2":"Royal Warriors","score2":"64/3","result":"Royal Warriors won by 5 wickets","url":"https://cricheroes.com/scorecard/21809050"},{"season":5,"category":"Men","matchId":"21809032","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Vikings","score1":"34/5","team2":"MAVERICKS","score2":"35/4","result":"MAVERICKS won by 4 wickets","url":"https://cricheroes.com/scorecard/21809032"},{"season":5,"category":"Men","matchId":"21809009","stage":"League","date":"25-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"STRIKERS","score1":"56/6","team2":"PHOENIX","score2":"57/6","result":"PHOENIX won by 2 wickets","url":"https://cricheroes.com/scorecard/21809009"},{"season":5,"category":"Men","matchId":"21808992","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Challengers","score1":"35/6","team2":"Royal Warriors","score2":"36/1","result":"Royal Warriors won by 7 wickets","url":"https://cricheroes.com/scorecard/21808992"},{"season":5,"category":"Men","matchId":"21808962","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Deccan Knights","score1":"47/5","team2":"Vikings","score2":"32/7","result":"Deccan Knights won by 15 runs","url":"https://cricheroes.com/scorecard/21808962"},{"season":5,"category":"Men","matchId":"21808929","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"STRIKERS","score1":"31/7","team2":"MAVERICKS","score2":"32/3","result":"MAVERICKS won by 5 wickets","url":"https://cricheroes.com/scorecard/21808929"},{"season":5,"category":"Men","matchId":"21808908","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Deccan Knights","score1":"24/7","team2":"PHOENIX","score2":"25/0","result":"PHOENIX won by 8 wickets","url":"https://cricheroes.com/scorecard/21808908"},{"season":5,"category":"Men","matchId":"21808889","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Challengers","score1":"47/8","team2":"Vikings","score2":"51/2","result":"Vikings won by 6 wickets","url":"https://cricheroes.com/scorecard/21808889"},{"season":5,"category":"Men","matchId":"21808795","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Warriors","score1":"44/5","team2":"MAVERICKS","score2":"15/8","result":"Royal Warriors won by 29 runs","url":"https://cricheroes.com/scorecard/21808795"},{"season":5,"category":"Men","matchId":"21808737","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"STRIKERS","score1":"55/6","team2":"Deccan Knights","score2":"21/8","result":"STRIKERS won by 34 runs","url":"https://cricheroes.com/scorecard/21808737"},{"season":5,"category":"Men","matchId":"21808653","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Vikings","score1":"77/5","team2":"PHOENIX","score2":"52/8","result":"Vikings won by 25 runs","url":"https://cricheroes.com/scorecard/21808653"},{"season":5,"category":"Men","matchId":"21808397","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Challengers","score1":"62/7","team2":"MAVERICKS","score2":"59/4","result":"Royal Challengers won by 3 runs","url":"https://cricheroes.com/scorecard/21808397"},{"season":5,"category":"Men","matchId":"21808249","stage":"League","date":"24-Jan-2026","venue":"The Life Club Box - Sus, Pune","overs":8,"team1":"Royal Warriors","score1":"57/5","team2":"STRIKERS","score2":"39/8","result":"Royal Warriors won by 18 runs","url":"https://cricheroes.com/scorecard/21808249"}]};
 let DATA=structuredClone(FALLBACK);
 async function loadData(){try{const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const d=await r.json();DATA={...structuredClone(FALLBACK),...d}}}catch(e){}
  renderAll();updateRail()}
@@ -794,7 +815,37 @@ function renderLive(){
  box.innerHTML=linked.length?linked.map(f=>`<div class="fx"><span class="time">${esc(f.date||DAYS[f.day]||"")} · ${esc(f.time||"")}</span><span class="code">${esc(f.code)}</span><span><span class="teams">${esc(f.title)}</span><br><span class="meta">${esc(CAT[f.cat]||f.cat)} · ${esc(f.venue||"Fit and Focus Sports Arena")}${f.status?" · "+esc(f.status):""}${f.result?" · "+esc(f.result):""}</span></span><a href="${esc(f.link)}" target="_blank" rel="noopener">View on CricHeroes →</a></div>`).join("")
  :`<div class="fx"><span class="time">Day 8 · Time to be confirmed</span><span class="code">LIVE</span><span><span class="teams">Vikings vs Mavericks</span><br><span class="meta">Gents · Ground to be confirmed</span></span><a href="https://chshare.link/scorecard/ebHMrl" target="_blank" rel="noopener">View on CricHeroes →</a></div>`;
 }
-function renderAll(){renderContent();renderFixtures();renderLive();renderTeams();renderNews();renderSponsors();renderPeople();renderGallery();renderSyndicate();renderAdmin()}
+
+/* ---------- SEASONS page ---------- */
+let seasonSel=5,seasonCat="Men";
+const SEASON_CATS=["Men","Women","Kids"];
+function getSeasonMatches(){return Array.isArray(DATA.seasonMatches)?DATA.seasonMatches:[]}
+function renderSeasons(){
+ const sf=$("#seasonFilters"),cf=$("#seasonCatFilters"),box=$("#seasonMatches"),champ=$("#seasonChamp");
+ if(!sf||!box)return;
+ const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
+ if(!seasons.includes(seasonSel))seasonSel=seasons.includes(5)?5:seasons[seasons.length-1];
+ sf.innerHTML=seasons.map(s=>`<button type="button" data-season="${s}" class="${seasonSel===s?"on":""}">Season ${s}</button>`).join("");
+ sf.querySelectorAll("button").forEach(b=>b.onclick=()=>{seasonSel=+b.dataset.season;renderSeasons()});
+ cf.innerHTML=SEASON_CATS.map(c=>`<button type="button" data-cat="${c}" class="${seasonCat===c?"on":""}">${c}</button>`).join("");
+ cf.querySelectorAll("button").forEach(b=>b.onclick=()=>{seasonCat=b.dataset.cat;renderSeasons()});
+ const items=getSeasonMatches().filter(m=>+m.season===seasonSel&&(m.category||"Men")===seasonCat);
+ const fin=items.find(m=>/^final$/i.test(String(m.stage||"").trim()));
+ const winner=fin&&String(fin.result||"").match(/^(.+?)\s+won\b/i);
+ champ.innerHTML=winner?`<div class="champ-banner"><small>🏆 Season ${seasonSel} · ${esc(seasonCat)} Champions</small>${esc(winner[1])}</div>`:"";
+ if(!items.length){box.innerHTML=`<div class="empty">No matches yet for Season ${seasonSel} · ${esc(seasonCat)}.</div>`;return}
+ box.innerHTML=`<div class="season-grid">${items.map(m=>`<article class="match-card">
+  <span class="match-chip">${esc(m.stage||"League")} · ${esc(m.category||seasonCat)} · Result</span>
+  <div class="match-result">${esc(m.result||"")}</div>
+  <div class="match-meta">${esc(m.date||"")}${m.venue?" · "+esc(m.venue):""}${m.overs?" · "+esc(m.overs)+" overs":""}</div>
+  <div class="match-team"><span>${esc(m.team1||"")}</span><span class="score">${esc(m.score1||"")}</span></div>
+  <div class="match-team"><span>${esc(m.team2||"")}</span><span class="score">${esc(m.score2||"")}</span></div>
+  <details><summary>Match details</summary>
+   <p class="small">Season ${esc(m.season)} · ${esc(m.category||seasonCat)} · ${esc(m.stage||"League")}<br>${esc(m.date||"")}${m.venue?" · "+esc(m.venue):""}${m.overs?" · "+esc(m.overs)+" overs":""}${m.matchId?"<br>CricHeroes match ID: "+esc(m.matchId):""}</p>
+   ${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Full scorecard on CricHeroes ↗</a>`:""}
+  </details></article>`).join("")}</div>`;
+}
+function renderAll(){renderContent();renderFixtures();renderLive();renderTeams();renderNews();renderSponsors();renderPeople();renderGallery();renderSeasons();renderSyndicate();renderAdmin()}
 renderContent();renderNews();renderTeams();renderPeople();
 /* gallery */
 let galSeason=6;
@@ -1055,10 +1106,95 @@ function wireGalleryAdmin(unlocked){
   }catch(e){setUploadStatus($("#mPhotoStatus"),e.message,false)}
   finally{const b=$("#mAdd");if(b)b.disabled=false}};
 }
+
+/* ---------- SEASONS admin: CricHeroes tournament links + manual matches ---------- */
+function seasonOpts(sel){const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
+ return seasons.map(s=>`<option value="${s}" ${+sel===s?"selected":""}>Season ${s}</option>`).join("")}
+function seasonCatOpts(sel){return SEASON_CATS.map(c=>`<option value="${c}" ${sel===c?"selected":""}>${c}</option>`).join("")}
+function seasonsAdminHTML(unlocked){
+ const tours=Array.isArray(DATA.tournaments)?DATA.tournaments:[];
+ return `<h3 class="cat">🏆 CricHeroes tournament links (Seasons page)</h3>
+ <p class="small">Paste the CricHeroes tournament link for a season + category. Matches are fetched/synced from the link — the admin browser cannot fetch CricHeroes directly due to cross-site restrictions, so the sync runs via a Muse/GitHub update after you save the link. You can also add or delete individual matches manually below.</p>
+ ${unlocked?"":'<p class="small">🔒 Unlock admin with your GitHub token below to add tournament links and matches.</p>'}
+ <fieldset ${unlocked?"":"disabled"} style="border:0;padding:0;margin:0;min-width:0">
+ <div class="row"><label>Season<select id="tSeason">${seasonOpts(5)}</select></label>
+ <label>Category<select id="tCat">${seasonCatOpts("Men")}</select></label></div>
+ <label>Tournament name (optional)<input id="tName" placeholder="e.g. ACPL SEASON 5 (Men)"></label>
+ <label>CricHeroes tournament URL<input id="tUrl" placeholder="https://cricheroes.com/tournament/…/matches/past-matches"></label>
+ <button class="btn" id="tAdd" type="button">Add / Save tournament link</button>
+ <div id="tList">${tours.length?tours.map((t,i)=>`<div class="admin-item"><span style="flex:1"><strong>Season ${esc(t.season)} · ${esc(t.category||"Men")}</strong> — ${esc(t.name||"")}<br><a href="${esc(t.url||"")}" target="_blank" rel="noopener">${esc(t.url||"")}</a></span><button class="btn danger" data-tdel="${i}" type="button">Delete</button></div>`).join(""):'<p class="small">No tournament links yet.</p>'}</div>
+ <h3 class="cat">Add a match manually (Seasons page)</h3>
+ <div class="row"><label>Season<select id="smSeason">${seasonOpts(5)}</select></label>
+ <label>Category<select id="smCat">${seasonCatOpts("Men")}</select></label></div>
+ <div class="row"><label>Stage<input id="smStage" placeholder="League / Final / Qualifier 1"></label>
+ <label>Date<input id="smDate" placeholder="26-Jan-2026"></label></div>
+ <div class="row"><label>Venue<input id="smVenue" placeholder="Ground, City"></label>
+ <label>Overs<input id="smOvers" type="number" min="1" placeholder="8"></label></div>
+ <div class="row"><label>Team 1<input id="smTeam1" placeholder="Team 1"></label>
+ <label>Score 1<input id="smScore1" placeholder="83/1"></label></div>
+ <div class="row"><label>Team 2<input id="smTeam2" placeholder="Team 2"></label>
+ <label>Score 2<input id="smScore2" placeholder="20/8"></label></div>
+ <label>Result<input id="smResult" placeholder="Team 1 won by 63 runs"></label>
+ <label>CricHeroes scorecard URL<input id="smUrl" placeholder="https://cricheroes.com/scorecard/…"></label>
+ <button class="btn" id="smAdd" type="button">Add match</button>
+ <div id="smList"></div>
+ </fieldset>`;
+}
+function paintSeasonMatchAdminList(){
+ const box=$("#smList");if(!box)return;
+ const s=+($("#smSeason")?.value||5),c=$("#smCat")?.value||"Men";
+ const all=getSeasonMatches();
+ const items=all.map((m,i)=>({m,i})).filter(x=>+x.m.season===s&&(x.m.category||"Men")===c);
+ box.innerHTML=`<p class="small">${items.length} match${items.length===1?"":"es"} · Season ${s} · ${esc(c)}</p>`+
+  (items.length?`<div style="max-height:340px;overflow:auto">${items.map(({m,i})=>`<div class="admin-item"><span style="flex:1"><strong>${esc(m.stage||"League")}</strong> · ${esc(m.date||"")} — ${esc(m.team1||"")} ${esc(m.score1||"")} vs ${esc(m.team2||"")} ${esc(m.score2||"")}<br><span class="small">${esc(m.result||"")}</span></span><button class="btn danger" data-smdel="${i}" type="button">Delete</button></div>`).join("")}</div>`
+  :'<p class="small">No matches for this season/category yet.</p>');
+ box.querySelectorAll("[data-smdel]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.smdel,m=getSeasonMatches()[i];if(!m)return;
+  if(!confirm("Delete this match? "+(m.team1||"")+" vs "+(m.team2||"")))return;
+  try{DATA.seasonMatches=getSeasonMatches().slice();DATA.seasonMatches.splice(i,1);
+   await saveData("Seasons: delete match "+(m.matchId||m.team1+" vs "+m.team2));status("Match deleted ✓")}
+  catch(e){status(e.message,false)}});
+}
+function wireSeasonsAdmin(unlocked){
+ paintSeasonMatchAdminList();
+ if(!unlocked)return;
+ const tAdd=$("#tAdd");
+ if(tAdd)tAdd.onclick=async()=>{
+  try{const season=+$("#tSeason").value,category=$("#tCat").value,url=$("#tUrl").value.trim();
+   if(!url)throw new Error("Paste the CricHeroes tournament URL first.");
+   const id=(url.match(/\/tournament\/(\d+)/)||[])[1]||"";
+   const name=$("#tName").value.trim()||`ACPL SEASON ${season} (${category})`;
+   const tours=(Array.isArray(DATA.tournaments)?DATA.tournaments:[]).filter(t=>!(+t.season===season&&(t.category||"Men")===category));
+   tours.push({season,category,name,url,id});
+   DATA.tournaments=tours;
+   await saveData(`Seasons: tournament link Season ${season} ${category}`);
+   status(`Tournament link saved for Season ${season} · ${category} ✓ Matches will be synced from this link via a Muse/GitHub update.`)}
+  catch(e){status(e.message,false)}};
+ $$("#tList [data-tdel]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.tdel,t=(DATA.tournaments||[])[i];if(!t)return;
+  if(!confirm("Delete tournament link for Season "+t.season+" · "+(t.category||"Men")+"?"))return;
+  try{DATA.tournaments=(DATA.tournaments||[]).slice();DATA.tournaments.splice(i,1);
+   await saveData("Seasons: delete tournament link Season "+t.season+" "+(t.category||"Men"));status("Tournament link deleted ✓")}
+  catch(e){status(e.message,false)}});
+ ["#smSeason","#smCat"].forEach(sel=>{const el=$(sel);if(el)el.onchange=paintSeasonMatchAdminList});
+ const smAdd=$("#smAdd");
+ if(smAdd)smAdd.onclick=async()=>{
+  try{const g=id=>$(id).value.trim();
+   const m={season:+$("#smSeason").value,category:$("#smCat").value,stage:g("#smStage")||"League",
+    date:g("#smDate"),venue:g("#smVenue"),overs:g("#smOvers")?+g("#smOvers"):"",
+    team1:g("#smTeam1"),score1:g("#smScore1"),team2:g("#smTeam2"),score2:g("#smScore2"),
+    result:g("#smResult"),url:g("#smUrl")};
+   if(!m.team1||!m.team2)throw new Error("Both team names are required.");
+   m.matchId=(m.url.match(/\/scorecard\/(\d+)/)||[])[1]||"";
+   DATA.seasonMatches=[m,...getSeasonMatches()];
+   await saveData(`Seasons: add match ${m.team1} vs ${m.team2} (Season ${m.season} ${m.category})`);
+   status("Match added ✓ Live after Pages rebuilds (~1 min).")}
+  catch(e){status(e.message,false)}};
+}
 function renderAdmin(){
  const root=$("#adminRoot");if(!root)return;
  if(!token){
-  root.innerHTML=galleryPanelHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
+  root.innerHTML=galleryPanelHTML(false)+seasonsAdminHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
   <ol class="sub">
    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>.</li>
    <li>Repository access: <strong>Only select repositories → ACPL</strong>. Permissions: <strong>Contents → Read and write</strong>. Nothing else.</li>
@@ -1070,7 +1206,7 @@ function renderAdmin(){
   $("#tokSave").onclick=async()=>{token=$("#tok").value.trim();if(!token)return;
    try{await gh("");localStorage.setItem("acpl-gh-token",token);renderAdmin();status("Admin unlocked ✓")}
    catch(e){token="";status("Token rejected — check it has Contents access to "+REPO+". "+e.message,false)}};
-   wireGalleryAdmin(false);
+   wireGalleryAdmin(false);wireSeasonsAdmin(false);
   return;
  }
  const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
@@ -1078,6 +1214,7 @@ function renderAdmin(){
  <p class="sub">✅ Admin unlocked for <strong>${REPO}</strong>. Changes commit to GitHub and appear on the live site after Pages rebuilds (usually a minute). <button class="btn ghost" id="tokClear" type="button">Lock / forget token</button></p>
  <p class="small" id="adminStatus"></p>
  ${galleryPanelHTML(true)}
+ ${seasonsAdminHTML(true)}
  <h3 class="cat">Add fixture manually</h3>
  <div class="row"><label>Date label<input id="fDate" placeholder="Fri 8 Jan 2027"></label><label>Time<input id="fTime" placeholder="2:00–3:10 PM"></label></div>
  <div class="row"><label>Code<input id="fCode" placeholder="M16"></label>
@@ -1105,7 +1242,7 @@ function renderAdmin(){
  <button class="btn" id="sAdd" type="button">Add syndicate member</button>
  <div id="sList"></div><div id="cmsAdmin"></div>`;
  $("#tokClear").onclick=()=>{token="";localStorage.removeItem("acpl-gh-token");renderAdmin()};
- wireGalleryAdmin(true);
+ wireGalleryAdmin(true);wireSeasonsAdmin(true);
  $("#fAdd").onclick=async()=>{try{const f={date:$("#fDate").value.trim(),time:$("#fTime").value.trim(),code:$("#fCode").value.trim(),cat:$("#fCat").value,title:$("#fTitle").value.trim(),link:$("#fLink").value.trim(),venue:"Fit and Focus Sports Arena",season:6};
   if(!f.code||!f.title)throw new Error("Code and teams/title are required.");
   DATA.fixturesExtra=[...(DATA.fixturesExtra||[]),f];await saveData("Fixtures: add "+f.code);status("Fixture added ✓")}catch(e){status(e.message,false)}};
