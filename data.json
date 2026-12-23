@@ -316,6 +316,13 @@
       "name": "ACPL SEASON 5 (Women)",
       "url": "https://cricheroes.com/tournament/1823408/acpl-season-5-womens/matches/past-matches",
       "id": "1823408"
+    },
+    {
+      "season": 5,
+      "category": "Kids",
+      "name": "ACPL SEASON 5 (Kids)",
+      "url": "https://cricheroes.com/tournament/1823432/acpl-season-5-kids/matches/past-matches",
+      "id": "1823432"
     }
   ],
   "seasonMatches": [
