@@ -316,41 +316,6 @@
       "name": "ACPL SEASON 5 (Women)",
       "url": "https://cricheroes.com/tournament/1823408/acpl-season-5-womens/matches/past-matches",
       "id": "1823408"
-    },
-    {
-      "season": 5,
-      "category": "Kids",
-      "name": "ACPL SEASON 5 (Kids)",
-      "url": "https://cricheroes.com/tournament/1823432/acpl-season-5-kids/matches/past-matches",
-      "id": "1823432"
-    },
-    {
-      "season": 4,
-      "category": "Men",
-      "name": "ACPL SEASON 4 (Men)",
-      "url": "https://cricheroes.com/tournament/1251858/arcus-cricket-premier-league-season-4-mens/matches/past-matches",
-      "id": "1251858"
-    },
-    {
-      "season": 4,
-      "category": "Kids",
-      "name": "ACPL SEASON 4 (Kids)",
-      "url": "https://cricheroes.com/tournament/1262199/arcus-cricket-premier-league-season-4kids/matches/past-matches",
-      "id": "1262199"
-    },
-    {
-      "season": 4,
-      "category": "Women",
-      "name": "ACPL SEASON 4 (Women)",
-      "url": "https://cricheroes.com/tournament/1251864/arcus-cricket-premier-league-season-4womens/matches/past-matches",
-      "id": "1251864"
-    },
-    {
-      "season": 1,
-      "category": "Men",
-      "name": "ACPL SEASON 1 (Men)",
-      "url": "https://cricheroes.com/tournament/483803/acpl-arcus-cricket-premiere-league-season-1/matches/past-matches",
-      "id": "483803"
     }
   ],
   "seasonMatches": [
@@ -728,6 +693,111 @@
       "score2": "39/8",
       "result": "Royal Warriors won by 18 runs",
       "url": "https://cricheroes.com/scorecard/21808249"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21999114",
+      "stage": "Final",
+      "date": "26-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Arcus sheroes",
+      "score1": "27/5",
+      "team2": "Golden Falcons",
+      "score2": "28/4",
+      "result": "Golden Falcons won by 3 wickets",
+      "url": "https://cricheroes.com/scorecard/21999114"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21981152",
+      "stage": "League",
+      "date": "26-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Golden Falcons",
+      "score1": "81/0",
+      "team2": "Valkyries",
+      "score2": "23/4",
+      "result": "Golden Falcons won by 58 runs",
+      "url": "https://cricheroes.com/scorecard/21981152"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21857204",
+      "stage": "League",
+      "date": "25-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Arcus sheroes",
+      "score1": "31/4",
+      "team2": "Golden Falcons",
+      "score2": "32/3",
+      "result": "Golden Falcons won by 4 wickets",
+      "url": "https://cricheroes.com/scorecard/21857204"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21909561",
+      "stage": "League",
+      "date": "25-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Valkyries",
+      "score1": "57/2",
+      "team2": "Arcus sheroes",
+      "score2": "58/1",
+      "result": "Arcus sheroes won by 6 wickets",
+      "url": "https://cricheroes.com/scorecard/21909561"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21932414",
+      "stage": "League",
+      "date": "25-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Valkyries",
+      "score1": "27/7",
+      "team2": "Golden Falcons",
+      "score2": "29/0",
+      "result": "Golden Falcons won by 7 wickets",
+      "url": "https://cricheroes.com/scorecard/21932414"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21909591",
+      "stage": "League",
+      "date": "24-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Valkyries",
+      "score1": "35/3",
+      "team2": "Arcus sheroes",
+      "score2": "36/2",
+      "result": "Arcus sheroes won by 5 wickets",
+      "url": "https://cricheroes.com/scorecard/21909591"
+    },
+    {
+      "season": 5,
+      "category": "Women",
+      "matchId": "21857135",
+      "stage": "League",
+      "date": "24-Jan-2026",
+      "venue": "The Life Club Box - Sus, Pune",
+      "overs": 6,
+      "team1": "Golden Falcons",
+      "score1": "36/2",
+      "team2": "Arcus sheroes",
+      "score2": "37/2",
+      "result": "Arcus sheroes won by 5 wickets",
+      "url": "https://cricheroes.com/scorecard/21857135"
     }
   ]
 }
