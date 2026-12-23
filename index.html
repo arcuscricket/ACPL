@@ -656,12 +656,12 @@ const LEADERS=[["Jayant Parkhi","Royal Warriors · Men's",485,13,35,34,5],["Rohi
 $("#statGrid").innerHTML=LEADERS.map(p=>`<div class="stat"><b>${p[2]}</b><span><strong>${p[0]}</strong> — ${p[1]}<br>Runs · 4s ${p[3]} · 6s ${p[4]} · Mat ${p[5]} · Seasons ${p[6]}</span></div>`).join("");
 const DEFAULT_SYNDICATE=[
  {id:"syn-amit",name:"Amit Deshmukh",role:"Chairman, ACPL 6",photo:"",photoKey:"SYND_AMIT",pos:"50% 15%"},
- {id:"syn-hrishikesh",name:"Hrishikesh Joshi",role:"ACPL Syndicate",photo:"",photoKey:"SYND_HRISHIKESH",pos:"50% 12%"},
- {id:"syn-gaurav",name:"Gaurav Pillai",role:"ACPL Syndicate",photo:"",photoKey:"SYND_GAURAV",pos:"50% 18%"},
- {id:"syn-sudarshan",name:"Sudarshan Kabra",role:"ACPL Syndicate",photo:"",photoKey:"SYND_SUDARSHAN",pos:"50% 22%"},
- {id:"syn-aradhya",name:"Aradhya Deshmukh",role:"Idea & Concept",photo:"",photoKey:"ARADHYA",pos:"50% 15%"},
- {id:"syn-omkar",name:"Omkar Sinha",role:"Design, Contributor",photo:"",photoKey:"OMKAR",pos:"50% 15%"},
- {id:"syn-dinesh",name:"Dinesh Patil",role:"Design, Contributor",photo:"",photoKey:"DINESH",pos:"50% 15%"}
+ {id:"syn-hrishikesh",name:"Hrishikesh Joshi",role:"ACPL Syndicate Member",photo:"",photoKey:"SYND_HRISHIKESH",pos:"50% 12%"},
+ {id:"syn-gaurav",name:"Gaurav Pillai",role:"ACPL Syndicate Member",photo:"",photoKey:"SYND_GAURAV",pos:"50% 18%"},
+ {id:"syn-sudarshan",name:"Sudarshan Kabra",role:"ACPL Syndicate Member",photo:"",photoKey:"SYND_SUDARSHAN",pos:"50% 22%"},
+ {id:"syn-aradhya",name:"Aradhya Deshmukh",role:"ACPL Syndicate Member",photo:"",photoKey:"ARADHYA",pos:"50% 15%"},
+ {id:"syn-omkar",name:"Omkar Sinha",role:"ACPL Syndicate Member",photo:"",photoKey:"OMKAR",pos:"50% 15%"},
+ {id:"syn-dinesh",name:"Dinesh Patil",role:"ACPL Syndicate Member",photo:"",photoKey:"DINESH",pos:"50% 15%"}
 ];
 const getSyndicate=()=>Array.isArray(DATA.syndicate)&&DATA.syndicate.length?structuredClone(DATA.syndicate):structuredClone(DEFAULT_SYNDICATE);
 const syndPhoto=m=>m.photo||(m.photoKey&&typeof IMGS!=="undefined"&&IMGS[m.photoKey])||"syndicate-1.jpg";
