@@ -267,7 +267,7 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
 <header>
  <a class="brand" href="#home"><span class="crest"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="ACPL crest"></span><span class="word">ACPL</span></a>
  <nav class="core" aria-label="Main">
-  <a href="#fixtures">Fixtures</a><a href="#teams">Teams 2027</a><a href="#stats">Stats</a><a href="#gallery">Gallery</a><a href="#sponsors">Sponsors</a><a href="#about-site">About Site</a>
+  <a href="#fixtures">Fixtures</a><a href="#teams">Teams 2027</a><a href="#stats">Stats</a><a href="#gallery">Gallery</a><a href="#seasons">SEASONS</a><a href="#about-site">About Site</a>
  </nav>
  <button class="theme" id="themeBtn" type="button" aria-label="Toggle day match and night match theme" title="Day match / Night match"><span class="dn day-on">☀️<small>Day</small></span><span class="track"><span class="ball"></span></span><span class="dn night-on"><svg class="floodsvg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 22V10M8 22h8" stroke="currentColor" stroke-width="2" fill="none"/><g fill="currentColor"><circle cx="6" cy="4" r="2"/><circle cx="12" cy="3" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="8" r="2"/></g></svg><small>Night</small></span><span class="lbl" id="themeLbl">Day match</span></button>
  <button class="login-btn" id="loginBtn" type="button">Login</button>
@@ -885,7 +885,13 @@ async function putFile(path,contentB64,message){
 }
 async function saveData(message){
  const cur=await getFile("data.json");
- if(cur){try{const remote=JSON.parse(b64dec(cur.content));DATA={...remote,...DATA}}catch(e){}}
+ if(cur){try{const remote=JSON.parse(b64dec(cur.content));
+  const union=(a,b,key)=>{const m=new Map();(a||[]).forEach(x=>m.set(key(x),x));(b||[]).forEach(x=>m.set(key(x),x));return[...m.values()]};
+  DATA={...remote,...DATA,
+   seasonMatches:union(remote.seasonMatches,DATA.seasonMatches,m=>m.season+"|"+m.category+"|"+(m.matchId||m.team1+"v"+m.team2+m.date)),
+   tournaments:union(remote.tournaments,DATA.tournaments,t=>t.season+"|"+t.category),
+   media:union(remote.media,DATA.media,m=>m.season+"|"+(m.src||m.url||m.caption))};
+ }catch(e){}}
  await putFile("data.json",b64enc(JSON.stringify(DATA,null,2)),message);
  renderAll();
 }
