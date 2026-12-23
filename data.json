@@ -358,6 +358,13 @@
       "name": "ACPL SEASON 6 (Men)",
       "url": "https://cricheroes.com/tournament/2328200/acpl-season-6-men-/matches/upcoming-matches",
       "id": "2328200"
+    },
+    {
+      "season": 2,
+      "category": "Men",
+      "name": "ACPL SEASON 2 (Men)",
+      "url": "https://cricheroes.com/tournament/599849/acplarcus-cricket-premiere-league-season-2/matches/past-matches",
+      "id": "599849"
     }
   ],
   "seasonMatches": [
