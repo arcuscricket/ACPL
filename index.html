@@ -1236,71 +1236,37 @@ function wireSeasonsAdmin(unlocked){
    status("Match added ✓ Live after Pages rebuilds (~1 min).")}
   catch(e){status(e.message,false)}};
 }
-function renderAdmin(){
- const root=$("#adminRoot");if(!root)return;
- if(!token){
-  root.innerHTML=seasonsAdminHTML(false)+galleryPanelHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
-  <ol class="sub">
-   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>.</li>
-   <li>Repository access: <strong>Only select repositories → ACPL</strong>. Permissions: <strong>Contents → Read and write</strong>. Nothing else.</li>
-   <li>Paste the token below. It is stored only in this browser's local storage and sent only to api.github.com. Never share it.</li>
-  </ol>
-  <label>GitHub fine-grained token<input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-  <button class="btn" id="tokSave" type="button">Unlock admin</button>
-  <p class="small" id="adminStatus"></p>`;
-  $("#tokSave").onclick=async()=>{token=$("#tok").value.trim();if(!token)return;
-   try{await gh("");localStorage.setItem("acpl-gh-token",token);renderAdmin();status("Admin unlocked ✓")}
-   catch(e){token="";status("Token rejected — check it has Contents access to "+REPO+". "+e.message,false)}};
-   wireGalleryAdmin(false);wireSeasonsAdmin(false);
-  return;
- }
- const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
- root.innerHTML=`
- <p class="sub">✅ Admin unlocked for <strong>${REPO}</strong>. Changes commit to GitHub and appear on the live site after Pages rebuilds (usually a minute). <button class="btn ghost" id="tokClear" type="button">Lock / forget token</button></p>
- <p class="small" id="adminStatus"></p>
- ${seasonsAdminHTML(true)}
- ${galleryPanelHTML(true)}
- <h3 class="cat">Add fixture manually</h3>
- <div class="row"><label>Date label<input id="fDate" placeholder="Fri 8 Jan 2027"></label><label>Time<input id="fTime" placeholder="2:00–3:10 PM"></label></div>
- <div class="row"><label>Code<input id="fCode" placeholder="M16"></label>
- <label>Category<select id="fCat"><option value="M">Men's</option><option value="W">Women's</option><option value="K">Kids'</option><option value="S">Senior Citizens</option><option value="C">Ceremony</option></select></label></div>
- <label>Teams / title<input id="fTitle" placeholder="Team A vs Team B"></label>
- <label>CricHeroes match link<input id="fLink" placeholder="https://chshare.link/…"></label>
- <button class="btn" id="fAdd" type="button">Add fixture</button>
- <h3 class="cat">Attach CricHeroes link / result to official fixture</h3>
- <div class="row"><label>Fixture code<select id="lCode">${FIXTURES.map(f=>`<option>${f[2]}</option>`).join("")}</select></label>
- <label>CricHeroes link<input id="lLink" placeholder="https://chshare.link/…"></label></div>
- <label>Result / score (optional)<input id="lResult" placeholder="e.g. Vikings won by 12 runs"></label>
- <button class="btn" id="lSave" type="button">Save link / result</button>
- <h3 class="cat">Import fixtures from PDF / Excel / CSV</h3>
- <p class="small">Upload a schedule file, check the preview, untick wrong rows, then confirm. Nothing imports blindly. PDF extraction is best-effort — some PDFs store text as graphics; Excel (.xlsx) or CSV is most reliable. Old .xls: save as .xlsx first.</p>
- <input id="impFile" type="file" accept=".csv,.xlsx,.pdf">
- <div id="impPreview"></div>
- <h3 class="cat">Extra fixtures</h3><div id="fList"></div>
- <h3 class="cat">ACPL Syndicate members</h3>
+/* ---------- SYNDICATE admin: first panel in Admin (add/edit members) ---------- */
+function syndicateAdminHTML(unlocked){
+ return ` <h3 class="cat">ACPL Syndicate members</h3>
  <p class="small">Add members with photo — they appear on the public ACPL Syndicate page after Pages rebuilds (~1 min).</p>
+ ${unlocked?"":'<p class="small">🔒 Unlock admin with your GitHub token below to add, edit or remove syndicate members.</p>'}
+ <fieldset ${unlocked?"":"disabled"} style="border:0;padding:0;margin:0;min-width:0">
  <div class="row"><label>Name<input id="sName" placeholder="Member name"></label>
  <label>Role / designation<input id="sRole" placeholder="e.g. Founder, Treasurer"></label></div>
  <label>Photo (iPhone HEIC/JPG/PNG — resized automatically)<input id="sPhoto" type="file" accept="image/*,.heic,.heif"></label>
  <img id="sPhotoPreview" class="upload-preview" alt="Selected photo preview" hidden>
  <p class="upload-status" id="sPhotoStatus" aria-live="polite"></p>
  <button class="btn" id="sAdd" type="button">Add syndicate member</button>
- <div id="sList"></div><div id="cmsAdmin"></div>`;
- $("#tokClear").onclick=()=>{token="";localStorage.removeItem("acpl-gh-token");renderAdmin()};
- wireGalleryAdmin(true);wireSeasonsAdmin(true);
- $("#fAdd").onclick=async()=>{try{const f={date:$("#fDate").value.trim(),time:$("#fTime").value.trim(),code:$("#fCode").value.trim(),cat:$("#fCat").value,title:$("#fTitle").value.trim(),link:$("#fLink").value.trim(),venue:"Fit and Focus Sports Arena",season:6};
-  if(!f.code||!f.title)throw new Error("Code and teams/title are required.");
-  DATA.fixturesExtra=[...(DATA.fixturesExtra||[]),f];await saveData("Fixtures: add "+f.code);status("Fixture added ✓")}catch(e){status(e.message,false)}};
- $("#lSave").onclick=async()=>{try{const code=$("#lCode").value;DATA.fixtureLinks={...(DATA.fixtureLinks||{})};
-  if($("#lLink").value.trim())DATA.fixtureLinks[code]=$("#lLink").value.trim();
-  if($("#lResult").value.trim())DATA.fixtureLinks[code+"_result"]=$("#lResult").value.trim();
-  await saveData("Fixtures: link/result for "+code);status("Saved for "+code+" ✓")}catch(e){status(e.message,false)}};
- const fl=$("#fList");
- fl.innerHTML=(DATA.fixturesExtra||[]).length?DATA.fixturesExtra.map((f,i)=>`<div class="admin-item"><span style="flex:1"><strong>${esc(f.code)}</strong> ${esc(f.title)} · ${esc(f.date||"")} ${esc(f.time||"")}</span><button class="btn danger" data-fdel="${i}" type="button">Delete</button></div>`).join(""):'<p class="small">No extra fixtures yet.</p>';
- fl.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=async()=>{try{DATA.fixturesExtra.splice(+b.dataset.fdel,1);await saveData("Fixtures: remove extra");status("Removed ✓")}catch(e){status(e.message,false)}});
+ <div id="sList"></div>
+ </fieldset>`;
+}
+function wireSyndicateAdmin(unlocked){
   async function uploadSyndPhoto(file,statusEl,input){
    return uploadImageFile(file,"media/syndicate",{maxDim:1000,statusEl:statusEl||null,input:input||null,message:"Syndicate: add member photo "+(file.name||"photo")});
   }
+  const sl=$("#sList"),members=getSyndicate();
+  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item">${syndPhotoHTML(m,"synd-thumb",`data-simg="${i}"`)}
+   <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
+   <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
+   <input data-sphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
+   <span class="upload-status" data-sphotostatus="${i}" aria-live="polite"></span></span>
+   <button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
+   <button class="btn ghost" data-sdown="${i}" type="button" title="Move down">↓</button>
+   <button class="btn" data-ssave="${i}" type="button">Save</button>
+   <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
+   :'<p class="small">No syndicate members — the public page shows the default members.</p>';
+  if(!unlocked)return; /* locked: list visible in disabled fieldset, no handlers */
   wireImagePreview($("#sPhoto"),$("#sPhotoPreview"),$("#sPhotoStatus"),{maxDim:1000,actionLabel:"Add syndicate member",actionButton:$("#sAdd")});
   $("#sAdd").onclick=async()=>{
    const btn=$("#sAdd"),st=$("#sPhotoStatus");btn.disabled=true;
@@ -1316,17 +1282,6 @@ function renderAdmin(){
     localUploadStatus("#sPhotoStatus",name+" added to ACPL Syndicate ✓"+(photo?" Photo uploaded ✓":" No photo — blank frame.")+" Live after Pages rebuilds (~1 min).");
    }catch(e){setUploadStatus($("#sPhotoStatus"),"⚠️ Member NOT added: "+e.message,false)}
    finally{const b=$("#sAdd");if(b)b.disabled=false}};
-  const sl=$("#sList"),members=getSyndicate();
-  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item">${syndPhotoHTML(m,"synd-thumb",`data-simg="${i}"`)}
-   <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
-   <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
-   <input data-sphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
-   <span class="upload-status" data-sphotostatus="${i}" aria-live="polite"></span></span>
-   <button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
-   <button class="btn ghost" data-sdown="${i}" type="button" title="Move down">↓</button>
-   <button class="btn" data-ssave="${i}" type="button">Save</button>
-   <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
-   :'<p class="small">No syndicate members — the public page shows the default members.</p>';
   sl.querySelectorAll("[data-sphoto]").forEach(inp=>{const i=+inp.dataset.sphoto;
    wireImagePreview(inp,sl.querySelector(`[data-simg="${i}"]`),sl.querySelector(`[data-sphotostatus="${i}"]`),{maxDim:1000,actionLabel:"Save",actionButton:sl.querySelector(`[data-ssave="${i}"]`)})});
   sl.querySelectorAll("[data-ssave]").forEach(b=>b.onclick=async()=>{
@@ -1355,6 +1310,62 @@ function renderAdmin(){
    try{await saveData("Syndicate: reorder");status("Reordered ✓")}catch(e){status(e.message,false)}};
   sl.querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>moveSynd(+b.dataset.sup,-1));
   sl.querySelectorAll("[data-sdown]").forEach(b=>b.onclick=()=>moveSynd(+b.dataset.sdown,1));
+}
+function renderAdmin(){
+ const root=$("#adminRoot");if(!root)return;
+ if(!token){
+  root.innerHTML=syndicateAdminHTML(false)+seasonsAdminHTML(false)+galleryPanelHTML(false)+`<p class="sub">🔒 Admin is locked. This site runs on GitHub Pages (no server), so admin saves go straight to your GitHub repo <strong>${REPO}</strong> using a token only you hold.</p>
+  <ol class="sub">
+   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token on GitHub</a>.</li>
+   <li>Repository access: <strong>Only select repositories → ACPL</strong>. Permissions: <strong>Contents → Read and write</strong>. Nothing else.</li>
+   <li>Paste the token below. It is stored only in this browser's local storage and sent only to api.github.com. Never share it.</li>
+  </ol>
+  <label>GitHub fine-grained token<input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+  <button class="btn" id="tokSave" type="button">Unlock admin</button>
+  <p class="small" id="adminStatus"></p>`;
+  $("#tokSave").onclick=async()=>{token=$("#tok").value.trim();if(!token)return;
+   try{await gh("");localStorage.setItem("acpl-gh-token",token);renderAdmin();status("Admin unlocked ✓")}
+   catch(e){token="";status("Token rejected — check it has Contents access to "+REPO+". "+e.message,false)}};
+   wireSyndicateAdmin(false);wireGalleryAdmin(false);wireSeasonsAdmin(false);
+  return;
+ }
+ const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
+ root.innerHTML=`
+ <p class="sub">✅ Admin unlocked for <strong>${REPO}</strong>. Changes commit to GitHub and appear on the live site after Pages rebuilds (usually a minute). <button class="btn ghost" id="tokClear" type="button">Lock / forget token</button></p>
+ <p class="small" id="adminStatus"></p>
+ ${syndicateAdminHTML(true)}
+ ${seasonsAdminHTML(true)}
+ ${galleryPanelHTML(true)}
+ <h3 class="cat">Add fixture manually</h3>
+ <div class="row"><label>Date label<input id="fDate" placeholder="Fri 8 Jan 2027"></label><label>Time<input id="fTime" placeholder="2:00–3:10 PM"></label></div>
+ <div class="row"><label>Code<input id="fCode" placeholder="M16"></label>
+ <label>Category<select id="fCat"><option value="M">Men's</option><option value="W">Women's</option><option value="K">Kids'</option><option value="S">Senior Citizens</option><option value="C">Ceremony</option></select></label></div>
+ <label>Teams / title<input id="fTitle" placeholder="Team A vs Team B"></label>
+ <label>CricHeroes match link<input id="fLink" placeholder="https://chshare.link/…"></label>
+ <button class="btn" id="fAdd" type="button">Add fixture</button>
+ <h3 class="cat">Attach CricHeroes link / result to official fixture</h3>
+ <div class="row"><label>Fixture code<select id="lCode">${FIXTURES.map(f=>`<option>${f[2]}</option>`).join("")}</select></label>
+ <label>CricHeroes link<input id="lLink" placeholder="https://chshare.link/…"></label></div>
+ <label>Result / score (optional)<input id="lResult" placeholder="e.g. Vikings won by 12 runs"></label>
+ <button class="btn" id="lSave" type="button">Save link / result</button>
+ <h3 class="cat">Import fixtures from PDF / Excel / CSV</h3>
+ <p class="small">Upload a schedule file, check the preview, untick wrong rows, then confirm. Nothing imports blindly. PDF extraction is best-effort — some PDFs store text as graphics; Excel (.xlsx) or CSV is most reliable. Old .xls: save as .xlsx first.</p>
+ <input id="impFile" type="file" accept=".csv,.xlsx,.pdf">
+ <div id="impPreview"></div>
+ <h3 class="cat">Extra fixtures</h3><div id="fList"></div>
+<div id="cmsAdmin"></div>`;
+ $("#tokClear").onclick=()=>{token="";localStorage.removeItem("acpl-gh-token");renderAdmin()};
+ wireSyndicateAdmin(true);wireGalleryAdmin(true);wireSeasonsAdmin(true);
+ $("#fAdd").onclick=async()=>{try{const f={date:$("#fDate").value.trim(),time:$("#fTime").value.trim(),code:$("#fCode").value.trim(),cat:$("#fCat").value,title:$("#fTitle").value.trim(),link:$("#fLink").value.trim(),venue:"Fit and Focus Sports Arena",season:6};
+  if(!f.code||!f.title)throw new Error("Code and teams/title are required.");
+  DATA.fixturesExtra=[...(DATA.fixturesExtra||[]),f];await saveData("Fixtures: add "+f.code);status("Fixture added ✓")}catch(e){status(e.message,false)}};
+ $("#lSave").onclick=async()=>{try{const code=$("#lCode").value;DATA.fixtureLinks={...(DATA.fixtureLinks||{})};
+  if($("#lLink").value.trim())DATA.fixtureLinks[code]=$("#lLink").value.trim();
+  if($("#lResult").value.trim())DATA.fixtureLinks[code+"_result"]=$("#lResult").value.trim();
+  await saveData("Fixtures: link/result for "+code);status("Saved for "+code+" ✓")}catch(e){status(e.message,false)}};
+ const fl=$("#fList");
+ fl.innerHTML=(DATA.fixturesExtra||[]).length?DATA.fixturesExtra.map((f,i)=>`<div class="admin-item"><span style="flex:1"><strong>${esc(f.code)}</strong> ${esc(f.title)} · ${esc(f.date||"")} ${esc(f.time||"")}</span><button class="btn danger" data-fdel="${i}" type="button">Delete</button></div>`).join(""):'<p class="small">No extra fixtures yet.</p>';
+ fl.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=async()=>{try{DATA.fixturesExtra.splice(+b.dataset.fdel,1);await saveData("Fixtures: remove extra");status("Removed ✓")}catch(e){status(e.message,false)}});
  $("#impFile").onchange=e=>importFile(e.target.files[0]);
  renderCmsAdmin();
 }
