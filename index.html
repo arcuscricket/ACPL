@@ -198,6 +198,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .synd-photo{width:100%;height:230px;border-radius:16px;object-fit:cover;object-position:center 20%;border:2px solid #d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.18),0 10px 24px rgba(10,40,110,.18)}
 .synd-card h3{margin:14px 0 4px;color:var(--blue)}
 .synd-role{color:var(--muted);margin:0}
+.synd-blank{display:grid;place-items:center;background:color-mix(in srgb,var(--gold2) 12%,var(--bg2));color:var(--muted);font-family:Cinzel,serif;font-weight:800;letter-spacing:.08em}
+div.synd-photo.synd-blank{font-size:54px}
+.admin-item .synd-thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.admin-item div.synd-thumb.synd-blank{font-size:19px;border:1.5px dashed var(--gold2)}
 .synd-edit{flex:1;display:grid;gap:6px}
 .synd-edit input{margin:0}
 .cms-panel{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--bg2)}
@@ -745,11 +749,36 @@ const DEFAULT_SYNDICATE=[
  {id:"syn-dinesh",name:"Dinesh Patil",role:"ACPL Syndicate Member",photo:"",photoKey:"DINESH",pos:"50% 15%"}
 ];
 const getSyndicate=()=>Array.isArray(DATA.syndicate)&&DATA.syndicate.length?structuredClone(DATA.syndicate):structuredClone(DEFAULT_SYNDICATE);
-const syndPhoto=m=>m.photo||(m.photoKey&&typeof IMGS!=="undefined"&&IMGS[m.photoKey])||"syndicate-1.jpg";
+/* No photo uploaded = blank frame. Never substitute a default photo.
+   Legacy entries saved with photo:"syndicate-1.jpg" (the old no-photo
+   placeholder) are treated as blank too. Embedded photoKey portraits of
+   the original members are their real photos, so those still show. */
+const syndPhoto=m=>{const ph=String((m&&m.photo)||"").trim();
+ if(ph&&ph!=="syndicate-1.jpg")return ph;
+ return (m&&m.photoKey&&typeof IMGS!=="undefined"&&IMGS[m.photoKey])||""};
+const syndInitials=name=>{const w=String(name||"").trim().split(/\s+/).filter(Boolean);
+ return w.length?((w[0][0]||"")+(w.length>1?w[w.length-1][0]:"")).toUpperCase():""};
+/* A just-uploaded media/ photo 404s until GitHub Pages rebuilds (~1 min).
+   Retry with a cache-buster instead of swapping in a default photo; if it
+   still cannot load, fall back to the blank initials frame. */
+window.syndImgError=function(img){
+ const base=img.dataset.syndSrc||"",n=+(img.dataset.retry||0);
+ if(/^media\//.test(base)&&n<5){img.dataset.retry=n+1;
+  setTimeout(()=>{if(img.isConnected)img.src=base+(base.includes("?")?"&":"?")+"v="+Date.now()},5000*(n+1));return}
+ const blank=document.createElement("div");
+ blank.className=img.className+" synd-blank";blank.textContent=img.dataset.initials||"";
+ blank.setAttribute("role","img");blank.setAttribute("aria-label","No photo");
+ if(img.dataset.simg!==undefined)blank.dataset.simg=img.dataset.simg;
+ img.replaceWith(blank)};
+function syndPhotoHTML(m,cls,extra=""){
+ const src=syndPhoto(m),initials=syndInitials(m&&m.name);
+ if(!src)return `<div class="${cls} synd-blank" ${extra} role="img" aria-label="No photo">${esc(initials)}</div>`;
+ return `<img class="${cls}" ${extra} src="${esc(src)}" data-synd-src="${esc(src)}" data-initials="${esc(initials)}" alt="${esc((m&&m.name)||"Syndicate member")}" loading="lazy" style="object-position:${esc((m&&m.pos)||"50% 20%")}" onerror="syndImgError(this)">`;
+}
 function renderSyndicate(){
  const grid=$("#syndGrid");if(!grid)return;
  const members=getSyndicate();
- grid.innerHTML=members.map((m,i)=>`<article class="synd-card reveal" style="transition-delay:${Math.min(i*90,540)}ms"><img class="synd-photo" src="${esc(syndPhoto(m))}" alt="${esc(m.name||"Syndicate member")}" loading="lazy" style="object-position:${esc(m.pos||"50% 20%")}" onerror="this.onerror=null;this.src='syndicate-1.jpg'"><h3>${esc(m.name||"")}</h3><p class="synd-role">${esc(m.role||"")}</p></article>`).join("");
+ grid.innerHTML=members.map((m,i)=>`<article class="synd-card reveal" style="transition-delay:${Math.min(i*90,540)}ms">${syndPhotoHTML(m,"synd-photo")}<h3>${esc(m.name||"")}</h3><p class="synd-role">${esc(m.role||"")}</p></article>`).join("");
  grid.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 }
 renderSyndicate();
@@ -985,7 +1014,15 @@ async function uploadImageFile(file,folder,opts={}){
 }
 function wireImagePreview(input,previewImg,statusEl,opts={}){
  if(!input)return;
- if(previewImg&&previewImg.getAttribute("src"))previewImg.dataset.origSrc=previewImg.getAttribute("src");
+ if(previewImg&&previewImg.getAttribute&&previewImg.getAttribute("src"))previewImg.dataset.origSrc=previewImg.getAttribute("src");
+ /* Blank placeholder is a <div>; swap in a real <img> so the chosen
+    photo can actually preview (and later save) instead of vanishing. */
+ const ensureImg=()=>{if(!previewImg||previewImg.tagName==="IMG")return previewImg;
+  const img=document.createElement("img");
+  img.className=previewImg.className.replace(/\bsynd-blank\b/g,"").trim();
+  if(previewImg.id)img.id=previewImg.id;
+  [...previewImg.attributes].forEach(a=>{if(a.name.startsWith("data-"))img.setAttribute(a.name,a.value)});
+  img.alt="Selected photo preview";previewImg.replaceWith(img);previewImg=img;return img};
  input.addEventListener("change",async()=>{
   const file=input.files&&input.files[0];
   delete input._acplPrepared;
@@ -1001,18 +1038,20 @@ function wireImagePreview(input,previewImg,statusEl,opts={}){
    return;
   }
   setUploadStatus(statusEl,"Preparing photo…");
+  const btn=opts.actionButton||null;if(btn)btn.disabled=true;
   const promise=prepareImageForUpload(file,opts);
   input._acplPrepared={file,promise};
   try{
    const prepared=await promise;
    if(input._acplPrepared&&input._acplPrepared.file!==file)return;
-   if(previewImg){input._previewUrl=URL.createObjectURL(prepared.blob);previewImg.src=input._previewUrl;previewImg.hidden=false}
+   const pv=ensureImg();
+   if(pv){input._previewUrl=URL.createObjectURL(prepared.blob);pv.src=input._previewUrl;pv.hidden=false}
    setUploadStatus(statusEl,"Photo ready ✓ "+prepared.width+"×"+prepared.height+" · "+fmtMB(prepared.blob.size)+" — tap "+(opts.actionLabel||"Save")+" to upload.");
   }catch(e){
    if(input._acplPrepared&&input._acplPrepared.file===file)delete input._acplPrepared;
-   if(previewImg){if(previewImg.dataset.origSrc)previewImg.src=previewImg.dataset.origSrc;else previewImg.hidden=true}
-   setUploadStatus(statusEl,e.message,false);
-  }
+   if(previewImg&&previewImg.tagName==="IMG"){if(previewImg.dataset.origSrc)previewImg.src=previewImg.dataset.origSrc;else previewImg.hidden=true}
+   setUploadStatus(statusEl,e.message+" The photo was NOT saved — choose another photo, or save without one to keep it blank.",false);
+  }finally{if(btn&&btn.isConnected)btn.disabled=false}
  });
 }
 
@@ -1262,21 +1301,23 @@ function renderAdmin(){
   async function uploadSyndPhoto(file,statusEl,input){
    return uploadImageFile(file,"media/syndicate",{maxDim:1000,statusEl:statusEl||null,input:input||null,message:"Syndicate: add member photo "+(file.name||"photo")});
   }
-  wireImagePreview($("#sPhoto"),$("#sPhotoPreview"),$("#sPhotoStatus"),{maxDim:1000,actionLabel:"Add syndicate member"});
+  wireImagePreview($("#sPhoto"),$("#sPhotoPreview"),$("#sPhotoStatus"),{maxDim:1000,actionLabel:"Add syndicate member",actionButton:$("#sAdd")});
   $("#sAdd").onclick=async()=>{
    const btn=$("#sAdd"),st=$("#sPhotoStatus");btn.disabled=true;
    try{const name=$("#sName").value.trim(),role=$("#sRole").value.trim(),file=$("#sPhoto").files[0];
     if(!name)throw new Error("Member name is required — add the name, then tap Add syndicate member again.");
-    if(!file)setUploadStatus(st,"Saving…");
-    const photo=file?await uploadSyndPhoto(file,st,$("#sPhoto")):"syndicate-1.jpg";
+    if(!file)setUploadStatus(st,"Saving without a photo (blank frame)…");
+    /* Upload first, add second: if the upload fails the member is NOT
+       added with a substitute photo. No file = photo:"" = blank. */
+    const photo=file?await uploadSyndPhoto(file,st,$("#sPhoto")):"";
     DATA.syndicate=[...getSyndicate(),{id:"syn-"+Date.now(),name,role,photo}];
     setUploadStatus(st,"Saving…");
     await saveData("Syndicate: add "+name);
-    localUploadStatus("#sPhotoStatus",name+" added to ACPL Syndicate ✓ Live after Pages rebuilds (~1 min).");
-   }catch(e){setUploadStatus($("#sPhotoStatus"),e.message,false)}
+    localUploadStatus("#sPhotoStatus",name+" added to ACPL Syndicate ✓"+(photo?" Photo uploaded ✓":" No photo — blank frame.")+" Live after Pages rebuilds (~1 min).");
+   }catch(e){setUploadStatus($("#sPhotoStatus"),"⚠️ Member NOT added: "+e.message,false)}
    finally{const b=$("#sAdd");if(b)b.disabled=false}};
   const sl=$("#sList"),members=getSyndicate();
-  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item"><img data-simg="${i}" src="${esc(syndPhoto(m))}" alt="" style="object-position:${esc(m.pos||"50% 20%")}" onerror="this.onerror=null;this.src='syndicate-1.jpg'">
+  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item">${syndPhotoHTML(m,"synd-thumb",`data-simg="${i}"`)}
    <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
    <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
    <input data-sphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
@@ -1287,20 +1328,23 @@ function renderAdmin(){
    <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
    :'<p class="small">No syndicate members — the public page shows the default members.</p>';
   sl.querySelectorAll("[data-sphoto]").forEach(inp=>{const i=+inp.dataset.sphoto;
-   wireImagePreview(inp,sl.querySelector(`[data-simg="${i}"]`),sl.querySelector(`[data-sphotostatus="${i}"]`),{maxDim:1000,actionLabel:"Save"})});
+   wireImagePreview(inp,sl.querySelector(`[data-simg="${i}"]`),sl.querySelector(`[data-sphotostatus="${i}"]`),{maxDim:1000,actionLabel:"Save",actionButton:sl.querySelector(`[data-ssave="${i}"]`)})});
   sl.querySelectorAll("[data-ssave]").forEach(b=>b.onclick=async()=>{
    const i=+b.dataset.ssave,st=sl.querySelector(`[data-sphotostatus="${i}"]`);b.disabled=true;
    try{const name=sl.querySelector(`[data-sname="${i}"]`).value.trim();
     if(!name)throw new Error("Member name is required.");
+    const input=sl.querySelector(`[data-sphoto="${i}"]`),file=input.files[0];
+    /* Upload before touching the entry: a failed upload leaves the
+       member (and any existing photo) exactly as it was. */
+    const newPhoto=file?await uploadSyndPhoto(file,st,input):null;
     DATA.syndicate=getSyndicate();
     DATA.syndicate[i].name=name;
     DATA.syndicate[i].role=sl.querySelector(`[data-srole="${i}"]`).value.trim();
-    const input=sl.querySelector(`[data-sphoto="${i}"]`),file=input.files[0];
-    if(file){DATA.syndicate[i].photo=await uploadSyndPhoto(file,st,input);delete DATA.syndicate[i].photoKey}
+    if(newPhoto){DATA.syndicate[i].photo=newPhoto;delete DATA.syndicate[i].photoKey}
     setUploadStatus(st,"Saving…");
     await saveData("Syndicate: update "+name);
-    localUploadStatus(`[data-sphotostatus="${i}"]`,name+" updated ✓");
-   }catch(e){setUploadStatus(sl.querySelector(`[data-sphotostatus="${i}"]`),e.message,false)}
+    localUploadStatus(`[data-sphotostatus="${i}"]`,name+" updated ✓"+(newPhoto?" Photo uploaded ✓":""));
+   }catch(e){setUploadStatus(sl.querySelector(`[data-sphotostatus="${i}"]`),"⚠️ Not saved: "+e.message,false)}
    finally{const nb=document.querySelector(`[data-ssave="${i}"]`);if(nb)nb.disabled=false}});
   sl.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=async()=>{
    const i=+b.dataset.sdel,m=getSyndicate()[i];
