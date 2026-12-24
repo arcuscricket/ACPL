@@ -280,7 +280,7 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
 </div>
 <div class="rail" id="rail" role="scrollbar" aria-label="Running between wickets scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
  <span class="stumps top">|||</span><div class="pitch"></div>
- <div class="runner" id="runner"><img data-img="RUNNER" alt=""><span class="pct" id="pct">0%</span></div>
+ <div class="runner" id="runner"><img data-img="RUNNER" alt=""></div>
  <span class="stumps bot">|||</span>
 </div>
 <div class="welcome" id="welcome" role="dialog" aria-label="Welcome to ACPL Season 6">
@@ -645,7 +645,7 @@ function updateRail(){
  rail.style.setProperty("--prog",(p*100)+"%");
  const top=44,bottom=rail.clientHeight-44;
  runner.style.top=(top+(bottom-top)*p)+"px";
- $("#pct").textContent=Math.round(p*100)+"%";
+ 
  rail.setAttribute("aria-valuenow",Math.round(p*100));
  runner.classList.toggle("flip",scrollY<lastY-2);
  if(Math.abs(scrollY-lastY)>2)lastY=scrollY;
