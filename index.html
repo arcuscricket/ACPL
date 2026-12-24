@@ -191,7 +191,24 @@ label{font-weight:700;font-size:14px}.row{display:grid;grid-template-columns:1fr
 .btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:#b42318}.small{font-size:13px;color:var(--muted);line-height:1.55}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
-.admin-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--bg2)}
+.admin-item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--bg2);max-width:100%;min-width:0}
+.admin-item>*{min-width:0;max-width:100%}
+.admin-item>span{overflow-wrap:anywhere}
+.admin-item .btn{flex:0 1 auto;white-space:nowrap}
+.admin-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.admin-actions .btn{flex:1 1 64px;padding:10px 12px}
+.synd-item{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start}
+.synd-item .admin-actions{grid-column:1/-1}
+.synd-item .synd-thumb{width:64px;height:64px}
+input,select,textarea{min-width:0;max-width:100%}
+input[type=file]{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:980px),(orientation:landscape) and (max-height:540px){
+ .admin-item{gap:8px;padding:10px}
+ .admin-item .btn{padding:10px 14px}
+ .admin-item>span[style]{flex:1 1 200px}
+ .gal-edit{min-width:0;flex:1 1 200px}
+ .synd-edit{flex:1 1 200px}
+}
 .admin-item img{width:56px;height:56px;object-fit:cover;border-radius:10px}
 .synd-card{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--bg2);text-align:center;transition:.3s}
 .synd-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(10,40,110,.16)}
@@ -202,7 +219,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 div.synd-photo.synd-blank{font-size:54px}
 .admin-item .synd-thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
 .admin-item div.synd-thumb.synd-blank{font-size:19px;border:1.5px dashed var(--gold2)}
-.synd-edit{flex:1;display:grid;gap:6px}
+.synd-edit{flex:1 1 220px;min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .synd-edit input{margin:0}
 .cms-panel{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--bg2)}
 .cms-panel summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
@@ -212,7 +229,7 @@ div.synd-photo.synd-blank{font-size:54px}
 .gal-admin .lock-note{border:1.5px dashed var(--gold2);border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700}
 .gal-admin fieldset{border:0;padding:0;margin:0;min-width:0}
 .gal-admin fieldset[disabled]{opacity:.55}
-.gal-edit{flex:1;display:grid;gap:6px;min-width:180px}
+.gal-edit{flex:1 1 200px;min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .gal-edit input,.gal-edit select{margin:0}
 .upload-status{font-size:13px;font-weight:700;color:var(--blue);margin:6px 0;min-height:18px;line-height:1.45}
 .upload-status.error{color:#b42318}
@@ -1256,15 +1273,15 @@ function wireSyndicateAdmin(unlocked){
    return uploadImageFile(file,"media/syndicate",{maxDim:1000,statusEl:statusEl||null,input:input||null,message:"Syndicate: add member photo "+(file.name||"photo")});
   }
   const sl=$("#sList"),members=getSyndicate();
-  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item">${syndPhotoHTML(m,"synd-thumb",`data-simg="${i}"`)}
+  sl.innerHTML=members.length?members.map((m,i)=>`<div class="admin-item synd-item">${syndPhotoHTML(m,"synd-thumb",`data-simg="${i}"`)}
    <span class="synd-edit"><input data-sname="${i}" value="${esc(m.name||"")}" placeholder="Name" aria-label="Member name">
    <input data-srole="${i}" value="${esc(m.role||"")}" placeholder="Role / designation" aria-label="Member role">
    <input data-sphoto="${i}" type="file" accept="image/*,.heic,.heif" aria-label="Replace photo">
    <span class="upload-status" data-sphotostatus="${i}" aria-live="polite"></span></span>
-   <button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
+   <span class="admin-actions"><button class="btn ghost" data-sup="${i}" type="button" title="Move up">↑</button>
    <button class="btn ghost" data-sdown="${i}" type="button" title="Move down">↓</button>
    <button class="btn" data-ssave="${i}" type="button">Save</button>
-   <button class="btn danger" data-sdel="${i}" type="button">Delete</button></div>`).join("")
+   <button class="btn danger" data-sdel="${i}" type="button">Delete</button></span></div>`).join("")
    :'<p class="small">No syndicate members — the public page shows the default members.</p>';
   if(!unlocked)return; /* locked: list visible in disabled fieldset, no handlers */
   wireImagePreview($("#sPhoto"),$("#sPhotoPreview"),$("#sPhotoStatus"),{maxDim:1000,actionLabel:"Add syndicate member",actionButton:$("#sAdd")});
