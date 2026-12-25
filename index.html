@@ -365,6 +365,18 @@ img,video{max-width:100%}
  .auth-box{padding:22px 16px}
  .sub-row{flex-wrap:wrap}.sub-row input{flex:1 1 180px}
 }
+/* proper dropdowns + mobile accordion + visible feedback 25 Dec */
+.drop-menu{display:block;visibility:hidden}
+.nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu,.nav-drop.open .drop-menu{visibility:visible}
+.nav-drop>button{cursor:pointer}
+.overlay .acc{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;align-self:start}
+.overlay .acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:none;border:0;color:var(--ink);font-family:Cinzel,serif;font-weight:700;letter-spacing:.06em;font-size:16px;cursor:pointer;text-align:left}
+.overlay .acc-btn small{color:var(--orange);font-family:Inter}
+.overlay .acc-btn .caret{transition:transform .3s;color:var(--orange)}
+.overlay .acc.open .acc-btn .caret{transform:rotate(180deg)}
+.overlay .acc-panel{display:none;padding:0 10px 10px}
+.overlay .acc.open .acc-panel{display:grid;gap:6px}
+.overlay .acc-panel a{padding:11px 14px;border-radius:12px;font-size:14px;background:var(--bg2)}
 </style></head>
 <body>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
@@ -399,7 +411,7 @@ img,video{max-width:100%}
     <p class="eyebrow">Arcus Cricket Premier League · Estd. 2021</p>
     <h1 class="title"><span class="tex">ACPL</span><br><span class="navyword">SEASON</span> <span class="tex">6</span></h1>
     <p class="lede" id="heroLede">Men's · Women's · Kids' — one championship weekend. <strong>8–10 January 2027</strong> at Fit and Focus Sports Arena. Inauguration Friday 8 January 2027, 1:00–2:00 PM IST.</p>
-    <div class="pills"><a class="pill primary" href="#fixtures">View Season 6 fixtures</a><a class="pill" href="#stats">Open ACPL Stats</a><button class="pill" id="musicBtn" type="button">♫ Tap for music</button></div>
+    <div class="pills"><a class="pill primary" href="#fixtures">View Season 6 fixtures</a><a class="pill" href="#stats">Open ACPL Stats</a><a class="pill" href="#reviews">★ Player Reviews &amp; Feedback</a><button class="pill" id="musicBtn" type="button">♫ Tap for music</button></div>
     <audio id="song" src="song.mp3" preload="none" loop></audio>
     <p class="eyebrow">Countdown to inauguration</p>
     <div class="count" id="count"><div><b>--</b><span>Days</span></div><div><b>--</b><span>Hours</span></div><div><b>--</b><span>Mins</span></div><div><b>--</b><span>Secs</span></div></div>
@@ -653,14 +665,18 @@ autoTheme();setInterval(autoTheme,60000);document.addEventListener("visibilitych
 let teamYear=2027;
 const TEAM_YEARS=[{year:2027,season:6,label:"Season 6"},{year:2026,season:5,label:"Season 5"},{year:2025,season:4,label:"Season 4"},{year:2024,season:3,label:"Season 3"},{year:2023,season:2,label:"Season 2"},{year:2022,season:1,label:"Season 1"},{year:2028,season:null,label:"Upcoming"}];
 /* menu */
-const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["SEASONS","#seasons"],["News","#news"],["Reviews","#reviews"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
-$("#menuGrid").innerHTML=MENU.map((m,i)=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""} style="transition-delay:${i*35}ms"><span>${m[0]}</span><small>${String(i+1).padStart(2,"0")}</small></a>`).join("");
-$("#menuGrid").insertAdjacentHTML("beforeend",TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")+TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming Season"}</span><small>${y.year}</small></a>`).join(""));
+const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["SEASONS","#seasons"],["News","#news"],["Feedback","#reviews"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
+$("#menuGrid").innerHTML=MENU.map((m,i)=>{
+ if(m[0]==="Teams 2027")return `<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><span>Teams <span class="caret">▾</span></span><small>${String(i+1).padStart(2,"0")}</small></button><div class="acc-panel">${TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")}</div></div>`;
+ if(m[0]==="SEASONS")return `<div class="acc"><button type="button" class="acc-btn" aria-expanded="false"><span>Seasons <span class="caret">▾</span></span><small>${String(i+1).padStart(2,"0")}</small></button><div class="acc-panel">${TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming Season"}</span><small>${y.year}</small></a>`).join("")}</div></div>`;
+ const label=m[0]==="Feedback"?"Player Reviews & Feedback":m[0];
+ return `<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""} style="transition-delay:${i*35}ms"><span>${label}</span><small>${String(i+1).padStart(2,"0")}</small></a>`}).join("");
+$$(".acc-btn").forEach(b=>b.onclick=()=>{const a=b.parentElement,o=a.classList.contains("open");$$(".acc").forEach(x=>{x.classList.remove("open");x.querySelector(".acc-btn").setAttribute("aria-expanded","false")});if(!o){a.classList.add("open");b.setAttribute("aria-expanded","true")}});
 $("#coreNav").innerHTML=MENU.map(m=>{
- if(m[0]==="Teams 2027")return `<span class="nav-drop"><button type="button" aria-haspopup="true">Teams ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")}</span></span>`;
- if(m[0]==="SEASONS")return `<span class="nav-drop"><button type="button" aria-haspopup="true">Seasons ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming"}</span><small>${y.year}</small></a>`).join("")}</span></span>`;
+ if(m[0]==="Teams 2027")return `<span class="nav-drop"><button type="button" aria-haspopup="true" aria-expanded="false">Teams ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")}</span></span>`;
+ if(m[0]==="SEASONS")return `<span class="nav-drop"><button type="button" aria-haspopup="true" aria-expanded="false">Seasons ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming"}</span><small>${y.year}</small></a>`).join("")}</span></span>`;
  return `<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""}>${m[0]}</a>`}).join("");
-$$(".nav-drop>button").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parentElement,o=d.classList.contains("open");$$(".nav-drop").forEach(x=>x.classList.remove("open"));if(!o)d.classList.add("open")});
+$$(".nav-drop>button").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parentElement,o=d.classList.contains("open");$$(".nav-drop").forEach(x=>{x.classList.remove("open");x.querySelector("button").setAttribute("aria-expanded","false")});if(!o){d.classList.add("open");b.setAttribute("aria-expanded","true")}});
 document.addEventListener("click",()=>$$(".nav-drop").forEach(x=>x.classList.remove("open")));
 $("#footNav").innerHTML=MENU.map(m=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""}>${m[0]}</a>`).join("");
 const overlay=$("#overlay");
@@ -684,9 +700,9 @@ function route(){
  if(!isPage&&id!=="home"&&id!=="")return;
  $$("#homePage > section").forEach(sec=>{
   if(isPage)sec.hidden=sec.id!==id;
-  else sec.hidden=!(sec.id==="home"||sec.id==="season-sponsors");
+  else sec.hidden=!(sec.id==="home"||sec.id==="season-sponsors"||sec.id==="reviews");
  });
- const shown=isPage?document.getElementById(id):null;if(id==="teams")renderTeams();if(id==="seasons")renderSeasons();if(id==="reviews")renderReviews();
+ const shown=isPage?document.getElementById(id):null;$$(".page-back").forEach(b=>b.hidden=!isPage);if(id==="teams")renderTeams();if(id==="seasons")renderSeasons();if(id==="reviews"||!isPage){renderReviews();const rv=document.getElementById("reviews");if(rv)rv.classList.add("in")}
  if(shown)shown.classList.add("in");
  scrollTo({top:0});
  requestAnimationFrame(()=>window.updateRail&&updateRail());
