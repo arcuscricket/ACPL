@@ -330,6 +330,41 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
 .review{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--bg2);transition:.3s}.review:hover{transform:translateY(-4px);border-color:var(--gold2)}
 .review .rstars{color:#f59e0b;letter-spacing:2px}.review p{color:var(--muted);line-height:1.55}.review small{color:var(--orange);font-weight:800}
 @media(max-width:640px){.review-form{grid-template-columns:1fr}}
+
+/* mobile overflow fix 25 Dec: hero stacks, cards contained, no header overlap */
+.hero-grid>*{min-width:0}
+.hero-side{min-width:0;width:100%}
+.hero-card,.photo-card{width:100%;max-width:min(380px,100%);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.photo-card{max-width:min(380px,100%)}
+.pc-head strong,.pc-cap{overflow-wrap:anywhere}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.overlay-grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.gal{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr))}
+.player-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.review-grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+section.card,main.wrap,.wrap{min-width:0}
+img,video{max-width:100%}
+@media(max-width:860px){
+ .hero-grid{grid-template-columns:minmax(0,1fr)!important;gap:20px}
+ .hero{padding-top:18px}
+ .hero-side{order:2}
+ .hero-card .crest{width:min(240px,72vw)}
+ h1.title{font-size:clamp(46px,15vw,72px);overflow-wrap:break-word}
+ .eyebrow{letter-spacing:.14em;line-height:1.5;overflow-wrap:break-word}
+ .lede{max-width:100%}
+ .count div{min-width:64px;flex:1 1 64px;padding:10px 8px}
+ .sil{max-width:42vw}
+}
+@media(max-width:640px){
+ main.wrap{padding-top:92px}
+ .hero{padding-top:14px}
+ .pills .pill{max-width:100%;white-space:normal;text-align:center}
+ .fx{grid-template-columns:minmax(0,1fr) auto}
+ .fx .teams,.fx .meta{overflow-wrap:anywhere}
+ .squad-box{padding:18px 14px}
+ .auth-box{padding:22px 16px}
+ .sub-row{flex-wrap:wrap}.sub-row input{flex:1 1 180px}
+}
 </style></head>
 <body>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
@@ -364,7 +399,7 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
     <p class="eyebrow">Arcus Cricket Premier League · Estd. 2021</p>
     <h1 class="title"><span class="tex">ACPL</span><br><span class="navyword">SEASON</span> <span class="tex">6</span></h1>
     <p class="lede" id="heroLede">Men's · Women's · Kids' — one championship weekend. <strong>8–10 January 2027</strong> at Fit and Focus Sports Arena. Inauguration Friday 8 January 2027, 1:00–2:00 PM IST.</p>
-    <div class="pills"><a class="pill primary" href="#fixtures">View Season 6 fixtures</a><a class="pill" href="#stats">Open ACPL Stats</a><a class="pill" href="#teams">Explore Teams</a><button class="pill" id="musicBtn" type="button">♫ Tap for music</button></div>
+    <div class="pills"><a class="pill primary" href="#fixtures">View Season 6 fixtures</a><a class="pill" href="#stats">Open ACPL Stats</a><button class="pill" id="musicBtn" type="button">♫ Tap for music</button></div>
     <audio id="song" src="song.mp3" preload="none" loop></audio>
     <p class="eyebrow">Countdown to inauguration</p>
     <div class="count" id="count"><div><b>--</b><span>Days</span></div><div><b>--</b><span>Hours</span></div><div><b>--</b><span>Mins</span></div><div><b>--</b><span>Secs</span></div></div>
@@ -392,21 +427,6 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
    <div class="spon co"><span class="spon-cat">Co-Sponsor</span><br><img src="sponsor-3.webp" alt="SHK Kitchens and Wardrobes logo"><h3>SHK Kitchens &amp; Wardrobes</h3><p>Modular Kitchens • Custom Wardrobes • Home Interiors</p></div>
    <div class="spon co"><span class="spon-cat">Co-Sponsor</span><br><img src="sponsor-4.webp" alt="SH Development Academy's Rootz N Wingz logo"><h3>SH Development Academy's Rootz N Wingz</h3><p>Touch • Tap • Transform</p></div>
    <div class="spon co"><span class="spon-cat">Co-Sponsor</span><br><img src="sponsor-5.webp" alt="Rayora Elevate logo"><h3>Rayora / Elevate</h3><p>Dental Care &amp; Implant Center · Physiotherapy • Performance • Recovery</p></div>
-  </div>
- </section>
- <section class="card reveal" id="teasers">
-  <span class="chip">Explore ACPL</span><h2>Everything, <span class="o">one tap away</span></h2>
-  <p class="sub">Open any section from the Menu — each one is its own page.</p>
-  <div class="grid">
-   <a class="stat teaser" href="#match-centre"><b>🏏</b><span><strong>Match Centre</strong><br>Format, categories &amp; the championship weekend</span></a>
-   <a class="stat teaser" href="#fixtures"><b>🗓️</b><span><strong>Fixtures &amp; Results</strong><br>All 36 Season 6 fixtures, day by day</span></a>
-   <a class="stat teaser" href="#teams"><b>👕</b><span><strong>Teams 2027</strong><br>13 teams across 4 categories</span></a>
-   <a class="stat teaser" href="#stats"><b>📊</b><span><strong>Player Stats</strong><br>Career leaders from Seasons 1–5</span></a>
-   <a class="stat teaser" href="#live-scores"><b>🔴</b><span><strong>Live Scores</strong><br>Season 6 live on CricHeroes</span></a>
-   <a class="stat teaser" href="#gallery"><b>🖼️</b><span><strong>Gallery</strong><br>Photos &amp; videos per season</span></a>
-   <a class="stat teaser" href="#syndicate"><b>🤝</b><span><strong>ACPL Syndicate</strong><br>The people behind the league</span></a>
-   <a class="stat teaser" href="#chairman"><b>🎙️</b><span><strong>Chairman Talks</strong><br>A word from the chairman</span></a>
-   <a class="stat teaser" href="#news"><b>📰</b><span><strong>News</strong><br>Announcements from the league desk</span></a>
   </div>
  </section>
  <section class="card reveal" id="match-centre">
@@ -664,7 +684,7 @@ function route(){
  if(!isPage&&id!=="home"&&id!=="")return;
  $$("#homePage > section").forEach(sec=>{
   if(isPage)sec.hidden=sec.id!==id;
-  else sec.hidden=!(sec.id==="home"||sec.id==="season-sponsors"||sec.id==="teasers");
+  else sec.hidden=!(sec.id==="home"||sec.id==="season-sponsors");
  });
  const shown=isPage?document.getElementById(id):null;if(id==="teams")renderTeams();if(id==="seasons")renderSeasons();if(id==="reviews")renderReviews();
  if(shown)shown.classList.add("in");
