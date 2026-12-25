@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><script>(function(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=18||h<6)?"dark":"light"})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ACPL Season 6 - Live Scores | Arcus Cricket Premier League</title>
 <meta name="description" content="ACPL Season 6 — Men's, Women's, Kids' — one championship weekend, 8–10 January 2027 at Fit and Focus Sports Arena. Fixtures, teams, stats, gallery and sponsors.">
 <link rel="icon" href="acpl-badge.webp">
@@ -282,15 +282,60 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
 .stat-table .sticky{position:sticky;left:0;background:var(--card);z-index:1}
 .stat-table tr.top3 td{background:linear-gradient(90deg,rgba(212,160,23,.16),transparent)}
 .stat-table tr.top3 td.sticky{background:linear-gradient(90deg,rgba(212,160,23,.28),var(--card))}
+
+/* auto-theme header + desktop full navbar */
+@media(min-width:981px){.menu-btn{display:none}header{gap:10px;padding:7px 12px;border-radius:26px;flex-wrap:wrap}nav.core{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin-left:auto;flex:1 1 auto}nav.core a{font-size:12.5px;padding:6px 8px;letter-spacing:.03em;white-space:nowrap}.login-btn{margin-left:4px;padding:8px 13px;font-size:12.5px}.brand .crest{width:42px;height:42px}.brand .word{font-size:20px}}
+@media(min-width:981px) and (max-width:1280px){nav.core a{font-size:11.5px;padding:5px 6px}.brand .word{font-size:18px}}
+@media(max-width:980px){nav.core{display:none}.login-btn{margin-left:auto}}
+/* medium hero logo card + photo slideshow card */
+.hero-grid{grid-template-columns:1.35fr .65fr}
+.hero-card{max-width:380px;width:100%;justify-self:center;padding:20px}
+.hero-card .crest{width:min(240px,62vw)}
+.photo-card{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.photo-card .pc-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 10px}
+.photo-card .pc-head strong{font-family:Cinzel,serif;letter-spacing:.08em;color:var(--navy);font-size:14px}
+.photo-card .pc-head span{color:var(--orange);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.pc-stage{position:relative;aspect-ratio:16/10;background:#0b1a36;overflow:hidden}
+.pc-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease;animation:kenburns 6s ease-in-out infinite alternate}
+.pc-stage img.on{opacity:1}
+@keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+.pc-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 12px;color:#fff;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7);background:linear-gradient(transparent,rgba(3,7,18,.72));z-index:2}
+.pc-dots{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:5px}.pc-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}.pc-dots i.on{background:#ffd166}
+/* squad */
+.team{cursor:pointer}.team .view-squad{margin-top:10px;display:inline-block;color:var(--blue);font-weight:800;font-size:13px}
+.squad-modal{position:fixed;inset:0;z-index:115;background:rgba(3,7,18,.88);backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px}
+.squad-modal[hidden]{display:none}
+.squad-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:24px;box-shadow:var(--shadow)}
+.squad-box h3{font-family:Cinzel,serif;font-size:30px;margin:4px 0}.squad-close{float:right;background:linear-gradient(135deg,#0b2a5b,#1447c8);color:#ffd166;border:0;border-radius:999px;padding:9px 16px;font-weight:800}
+.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.player{border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;background:var(--bg2)}
+.player .ph{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;overflow:hidden;border:2px solid var(--gold2);display:grid;place-items:center;background:linear-gradient(135deg,#0b2a5b,#1447c8);color:#ffd166;font-family:Cinzel,serif;font-weight:900;font-size:22px}
+.player .ph img{width:100%;height:100%;object-fit:cover}
+.player b{display:block;line-height:1.25}.player .role{display:inline-block;margin-top:6px;background:var(--chip);color:var(--orange);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+/* dropdowns, reviews, year teams */
+.nav-drop{position:relative}
+.nav-drop>button{background:none;border:0;color:var(--ink);font-family:Marcellus,serif;letter-spacing:.03em;font-size:12.5px;padding:6px 8px;border-radius:999px;white-space:nowrap}
+.nav-drop>button:hover{color:var(--blue);background:#e8efff}[data-theme=dark] .nav-drop>button:hover{background:#16294f}
+.drop-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,8px);min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:8px;opacity:0;pointer-events:none;transition:.25s;z-index:70}
+.nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu,.nav-drop.open .drop-menu{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.drop-menu a{display:flex!important;justify-content:space-between;padding:9px 11px!important;border-radius:12px}
+.drop-menu small{color:var(--orange);font-weight:800}
+.review-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.review-form label{display:grid;gap:6px;font-weight:700;color:var(--muted);font-size:13px}
+.review-form input,.review-form select,.review-form textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink);font:inherit}
+.review-form .full{grid-column:1/-1}
+.stars{display:flex;gap:4px}.stars button{background:none;border:0;font-size:28px;color:#cbd5e1;padding:0}.stars button.on{color:#f59e0b}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+.review{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--bg2);transition:.3s}.review:hover{transform:translateY(-4px);border-color:var(--gold2)}
+.review .rstars{color:#f59e0b;letter-spacing:2px}.review p{color:var(--muted);line-height:1.55}.review small{color:var(--orange);font-weight:800}
+@media(max-width:640px){.review-form{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 <header>
  <a class="brand" href="#home"><span class="crest"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="ACPL crest"></span><span class="word">ACPL</span></a>
- <nav class="core" aria-label="Main">
-  <a href="#fixtures">Fixtures</a><a href="#teams">Teams 2027</a><a href="#stats">Stats</a><a href="#gallery">Gallery</a><a href="#seasons">SEASONS</a><a href="#about-site">About Site</a>
- </nav>
- <button class="theme" id="themeBtn" type="button" aria-label="Toggle day match and night match theme" title="Day match / Night match"><span class="dn day-on">☀️<small>Day</small></span><span class="track"><span class="ball"></span></span><span class="dn night-on"><svg class="floodsvg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 22V10M8 22h8" stroke="currentColor" stroke-width="2" fill="none"/><g fill="currentColor"><circle cx="6" cy="4" r="2"/><circle cx="12" cy="3" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="8" r="2"/></g></svg><small>Night</small></span><span class="lbl" id="themeLbl">Day match</span></button>
+ <nav class="core" id="coreNav" aria-label="Main"></nav>
  <button class="login-btn" id="loginBtn" type="button">Login</button>
  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">Menu</button>
 </header>
@@ -324,8 +369,14 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
     <p class="eyebrow">Countdown to inauguration</p>
     <div class="count" id="count"><div><b>--</b><span>Days</span></div><div><b>--</b><span>Hours</span></div><div><b>--</b><span>Mins</span></div><div><b>--</b><span>Secs</span></div></div>
    </div>
+   <div class="hero-side">
    <div class="hero-card reveal"><span class="crest"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="Arcus Cricket Premier League crest, Estd. 2021"></span>
    <p><strong id="heroTagline">Arcus Ka Apna Tyohaar</strong><br><span id="heroSub">Powered by our partners. Driven by our passion.</span></p></div>
+   <div class="photo-card reveal" id="photoCard" aria-label="ACPL photo slideshow">
+    <div class="pc-head"><strong>ACPL Moments</strong><span>Season 3 · 5</span></div>
+    <div class="pc-stage" id="pcStage"><div class="pc-cap" id="pcCap">ACPL memories</div><div class="pc-dots" id="pcDots"></div></div>
+   </div>
+   </div>
   </div>
   <div class="marquee" aria-hidden="true"><div>ACPL SEASON 6 ✦ 8–10 JANUARY 2027 ✦ FIT AND FOCUS ✦ MEN'S · WOMEN'S · KIDS' · SENIOR CITIZENS ✦ ARCUS KA APNA TYOHAAR ✦ ACPL SEASON 6 ✦ 8–10 JANUARY 2027 ✦ FIT AND FOCUS ✦ MEN'S · WOMEN'S · KIDS' · SENIOR CITIZENS ✦ ARCUS KA APNA TYOHAAR ✦&nbsp;</div></div>
  </section>
@@ -394,8 +445,9 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
 
  <section class="card reveal" id="teams">
   <img class="sil" data-img="SIL_BOWLER" alt="" style="right:8px;bottom:8px;width:150px">
-  <span class="chip">Season 6 Squads</span><h2>Teams <span class="o">2027</span></h2>
-  <p class="sub">Bifurcated from the official Season 6 master schedule — Men's, Women's, Kids' and Senior Citizens.</p>
+  <span class="chip" id="teamChip">Season 6 Squads</span><h2>Teams <span class="o" id="teamYearTitle">2027</span></h2>
+  <p class="sub" id="teamSub">Season 6 teams — tap any team to view its squad.</p>
+  <div class="filters" id="teamYearFilters" aria-label="Team year"></div>
   <div id="teamList"></div>
  </section>
 
@@ -419,6 +471,18 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
   <div id="seasonMatches"></div>
  </section>
 
+ <section class="card reveal" id="reviews">
+  <span class="chip">Player Voice</span><h2>Player Reviews <span class="o">&amp; Feedback</span></h2>
+  <p class="sub">Played in ACPL? Share your experience — your review appears below for the whole league.</p>
+  <form class="review-form" id="reviewForm">
+   <label>Your name *<input id="rvName" required maxlength="60" placeholder="e.g. Omkar Sinha"></label>
+   <label>Team (optional)<input id="rvTeam" maxlength="60" placeholder="e.g. Mavericks" list="rvTeams"><datalist id="rvTeams"></datalist></label>
+   <label class="full">Your rating<div class="stars" id="rvStars" role="radiogroup" aria-label="Rating"></div></label>
+   <label class="full">Your review / experience / feedback *<textarea id="rvMsg" required maxlength="600" rows="4" placeholder="How was your ACPL experience?"></textarea></label>
+   <div class="full"><button class="btn" type="submit">Submit review ★</button> <span class="small" id="rvStatus" role="status"></span></div>
+  </form>
+  <div class="review-grid" id="reviewGrid"></div>
+ </section>
  <section class="card reveal" id="news">
   <span class="chip">League Desk</span><h2>Recent <span class="o">news</span></h2>
   <div class="grid" id="newsGrid">
@@ -468,7 +532,8 @@ header{justify-content:space-between}header .theme{margin:0 auto}header>*{min-wi
   <div id="peopleAdmin"></div>
  </section>
 
- <footer>
+ <div class="squad-modal" id="squadModal" hidden role="dialog" aria-modal="true" aria-label="Team squad"><div class="squad-box" id="squadBox"></div></div>
+<footer>
   <span class="crest" style="width:64px"><img class="outer" data-img="CREST" alt=""><img class="inner" data-img="CREST" alt="ACPL crest"></span>
   <nav id="footNav" aria-label="Footer"></nav>
   <p>ACPL — Arcus Cricket Premier League · Season 6 · 8–10 January 2027 · Fit and Focus Sports Arena</p>
@@ -562,27 +627,34 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const SUPABASE_URL="https://oajnucqjjdntzqkhnjgw.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_REPdhj_Hj5NcgGnJ9JE_kg_aWmt98Ft";
 window.ACPL_AUTH_PENDING=!!(SUPABASE_URL&&SUPABASE_ANON_KEY);
-/* theme */
-const savedTheme=localStorage.getItem("acpl-theme");
-if(savedTheme)document.documentElement.dataset.theme=savedTheme;
-else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
-function syncTheme(){$("#themeLbl").textContent=document.documentElement.dataset.theme==="dark"?"Night match":"Day match"}
-syncTheme();
-$("#themeBtn").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";localStorage.setItem("acpl-theme",d.dataset.theme);syncTheme()};
+/* theme: automatic by local time — dark 18:00-06:00, light otherwise */
+function autoTheme(){const h=new Date().getHours();document.documentElement.dataset.theme=(h>=18||h<6)?"dark":"light"}
+autoTheme();setInterval(autoTheme,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoTheme()});
+let teamYear=2027;
+const TEAM_YEARS=[{year:2027,season:6,label:"Season 6"},{year:2026,season:5,label:"Season 5"},{year:2025,season:4,label:"Season 4"},{year:2024,season:3,label:"Season 3"},{year:2023,season:2,label:"Season 2"},{year:2022,season:1,label:"Season 1"},{year:2028,season:null,label:"Upcoming"}];
 /* menu */
-const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["SEASONS","#seasons"],["News","#news"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
+const MENU=[["Home","#home"],["Match Centre","#match-centre"],["Live Scores","#live-scores"],["Fixtures","#fixtures"],["Teams 2027","#teams"],["Stats","#stats"],["SEASONS","#seasons"],["News","#news"],["Reviews","#reviews"],["Gallery","#gallery"],["Our Sponsors","#sponsors"],["ACPL Syndicate","#syndicate"],["Chairman Talks","#chairman"],["Rule book","https://docs.google.com/document/u/0/d/16XjumB0N1LXrYCYVNoI89g4hK0DCyqR8fKFykn6xsJc/mobilebasic"],["About Site","#about-site"]];
 $("#menuGrid").innerHTML=MENU.map((m,i)=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""} style="transition-delay:${i*35}ms"><span>${m[0]}</span><small>${String(i+1).padStart(2,"0")}</small></a>`).join("");
+$("#menuGrid").insertAdjacentHTML("beforeend",TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")+TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming Season"}</span><small>${y.year}</small></a>`).join(""));
+$("#coreNav").innerHTML=MENU.map(m=>{
+ if(m[0]==="Teams 2027")return `<span class="nav-drop"><button type="button" aria-haspopup="true">Teams ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#teams-${y.year}"><span>Team ${y.year}</span><small>${y.label}</small></a>`).join("")}</span></span>`;
+ if(m[0]==="SEASONS")return `<span class="nav-drop"><button type="button" aria-haspopup="true">Seasons ▾</button><span class="drop-menu">${TEAM_YEARS.map(y=>`<a href="#seasons-${y.season||"upcoming"}"><span>${y.season?"Season "+y.season:"Upcoming"}</span><small>${y.year}</small></a>`).join("")}</span></span>`;
+ return `<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""}>${m[0]}</a>`}).join("");
+$$(".nav-drop>button").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parentElement,o=d.classList.contains("open");$$(".nav-drop").forEach(x=>x.classList.remove("open"));if(!o)d.classList.add("open")});
+document.addEventListener("click",()=>$$(".nav-drop").forEach(x=>x.classList.remove("open")));
 $("#footNav").innerHTML=MENU.map(m=>`<a href="${m[1]}" ${m[1].startsWith("http")?'target="_blank" rel="noopener"':""}>${m[0]}</a>`).join("");
 const overlay=$("#overlay");
 function setMenu(open){overlay.classList.toggle("open",open);$("#menuBtn").setAttribute("aria-expanded",open)}
 $("#menuBtn").onclick=()=>setMenu(true);$("#menuClose").onclick=()=>setMenu(false);
 overlay.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
 /* routing: every menu item is its own page */
-const PAGES=["match-centre","live-scores","fixtures","teams","stats","seasons","news","gallery","sponsors","syndicate","chairman","admin"];
+const PAGES=["match-centre","live-scores","fixtures","teams","stats","seasons","news","reviews","gallery","sponsors","syndicate","chairman","admin"];
 PAGES.forEach(id=>{const el=document.getElementById(id);if(el){const b=document.createElement("a");b.className="pill page-back";b.href="#home";b.textContent="← Back to home";el.prepend(b)}});
 let homeScroll=0;
 function route(){
- const id=(location.hash||"#home").slice(1);
+ let id=(location.hash||"#home").slice(1);
+ const tm=id.match(/^teams-(\d{4})$/);if(tm){teamYear=+tm[1];id="teams"}
+ const sm=id.match(/^seasons-(\d+|upcoming)$/);if(sm){if(sm[1]==="upcoming"){seasonSel=7}else{seasonSel=+sm[1]}id="seasons"}
  const about=id==="about-site";
  if(id==="admin"&&!(window.ACPL_SESSION&&ACPL_SESSION.admin)&&!window.ACPL_AUTH_PENDING){
   history.replaceState(null,"","#home");route();openAuth("signin","Admin access needs the admin login.");return}
@@ -594,7 +666,7 @@ function route(){
   if(isPage)sec.hidden=sec.id!==id;
   else sec.hidden=!(sec.id==="home"||sec.id==="season-sponsors"||sec.id==="teasers");
  });
- const shown=isPage?document.getElementById(id):null;
+ const shown=isPage?document.getElementById(id):null;if(id==="teams")renderTeams();if(id==="seasons")renderSeasons();if(id==="reviews")renderReviews();
  if(shown)shown.classList.add("in");
  scrollTo({top:0});
  requestAnimationFrame(()=>window.updateRail&&updateRail());
@@ -826,9 +898,53 @@ function renderNews(){
  const g=$("#newsGrid");if(!g)return;
  g.innerHTML=getNews().map(n=>`<div class="stat"><span class="chip">${esc(n.category||"News")}</span><h3>${esc(n.title||"")}</h3><span>${esc(n.body||"")}${n.date?`<br><small>${esc(n.date)}</small>`:""}</span></div>`).join("");
 }
+
+/* Season 6 squads from CricHeroes (Men tournament 2328200) */
+const SQUADS={
+"mavericks":{"name":"Mavericks","url":"https://cricheroes.com/team-profile/3067973/mavericks/members","players":[["Sudarshan Kabra","Captain","https://media.cricheroes.in/user_profile/1613838065096_VGHpZXCFKJAY.jpg"],["Amit Moon",""],["Dayanand Patil",""],["Mayank Srivastava",""],["Mukesh Singh",""],["Nilesh Changade",""],["Nilesh Mangaonkar",""],["Omkar Sinha",""],["Prashant Puri",""],["Vikas Kulkarni D602",""],["Vinit Karande",""]]},
+"royal-warriors":{"name":"Royal Warriors","url":"https://cricheroes.com/team-profile/3067975/royal-warriors/members","players":[["Hrishikesh Joshi","Captain"],["Amol Khodke",""],["Harshad Dewate",""],["Jayant Parkhi",""],["Laxmikant Mane",""],["Mandar Hanchate",""],["Parag Bhayani",""],["SAURABH",""],["Vivek Kumar",""],["W.Sundar",""],["Yogesh Pandit",""]]},
+"phoenix":{"name":"Phoenix","url":"https://cricheroes.com/team-profile/3067979/phoenix/members","players":[["Akshay Ratnaparkhi",""],["Amit Deshmukh",""],["Gaurav Nayyar",""],["Pushkar Sinha",""],["Sadashiv Swami",""],["Sagar Jadhav",""],["Sarvesh Desai",""],["Suchit Awalgaonkar",""],["Sunil Giram A Wing Rahul Arcus",""],["Suraj Kadam",""],["Vishal Ratan Singh",""]]},
+"strikers":{"name":"Strikers","url":"https://cricheroes.com/team-profile/3067980/strikers-2027/members","players":[["ANKUR KAPIL",""],["Aradhya Deshmukh",""],["Bibhu Prasad Panda",""],["Gaurav Mishra",""],["Gaurav Pillai",""],["Khantil Dixit C-1102 Rahul Arcus",""],["Nishant Zunzunwala",""],["Rushikesh Shete",""],["Sandesh Jain",""],["Siddhanth Parekh",""]]},
+"vikings":{"name":"Vikings","url":"https://cricheroes.com/team-profile/3980744/vikings/members","players":[["Rubal","Captain"],["Aashay Agrawal",""],["Amit Karande",""],["Ashish Pandit",""],["MeherChandan Rohanekar",""],["Nikhil Deshpande, Arcus",""],["Prasad Kale KP45",""],["Rushikesh Saraf",""],["Sudarshan Patil",""],["Swapnil Matte",""],["Tejas Banubakode",""],["Tushar Saykar",""]]},
+"royal-challengers":{"name":"Royal Challengers","url":"https://cricheroes.com/team-profile/3980746/royal-challengers/members","players":[["Dinesh Patil","Captain"],["Ajit",""],["Akash Shetkar",""],["Anurag Singh",""],["Arun Raghuwanshi",""],["Jemin Mistry",""],["Mitesh Kumar",""],["Raman",""],["Rohit V. Abbigeri",""],["Shreyas Ghorpade",""],["Yogesh Rasal",""]]}
+}
+;
+function initials(n){return n.replace(/[^A-Za-z ]/g," ").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"AC"}
+function openSquad(slug,name){
+ const q=SQUADS[slug];const box=$("#squadBox"),modal=$("#squadModal");
+ if(!q){box.innerHTML=`<button class="squad-close" onclick="document.querySelector('#squadModal').hidden=true">Close ✕</button><h3>${esc(name)}</h3><p class="sub">Squad will appear here once this team's CricHeroes roster is published.</p>`;modal.hidden=false;return}
+ box.innerHTML=`<button class="squad-close" onclick="document.querySelector('#squadModal').hidden=true">Close ✕</button><span class="chip">Season 6 Squad</span><h3>${esc(q.name)}</h3><p class="sub">${q.players.length} players · <a href="${q.url}" target="_blank" rel="noopener">View team on CricHeroes ↗</a></p><div class="player-grid">${q.players.map(pl=>{const nm=pl[0],role=pl[1]||"",photo=pl[2]||"";return `<div class="player"><div class="ph">${photo?`<img src="${esc(photo)}" alt="${esc(nm)}" loading="lazy" onerror="this.remove()">`:esc(initials(nm))}</div><b>${esc(nm)}</b>${role?`<span class="role">${esc(role)}</span>`:""}</div>`}).join("")}</div>`;
+ modal.hidden=false;
+}
+document.addEventListener("click",e=>{if(e.target.id==="squadModal")e.target.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("#squadModal");if(m)m.hidden=true}});
 function renderTeams(){
- const list=getTeams(),cats=[...new Set(list.map(t=>t.category||"Teams"))];
- $("#teamList").innerHTML=cats.map(cat=>`<h3 class="cat">${esc(cat)}</h3><div class="grid">${list.filter(t=>(t.category||"Teams")===cat).map(t=>`<article class="team">${t.slug?`<img src="${LOGO(t.slug)}" alt="${esc(t.name)} logo" loading="lazy" onerror="this.style.display='none'">`:""}<h3>${esc(t.name)}</h3><p>${esc(t.tagline||"")}</p></article>`).join("")}</div>`).join("");
+ const yf=$("#teamYearFilters");
+ if(yf)yf.innerHTML=TEAM_YEARS.map(y=>`<button type="button" data-ty="${y.year}" class="${teamYear===y.year?"on":""}">Team ${y.year}${y.season?"":" · Upcoming"}</button>`).join("");
+ if(yf)yf.querySelectorAll("button").forEach(b=>b.onclick=()=>{location.hash="#teams-"+b.dataset.ty});
+ const meta=TEAM_YEARS.find(y=>y.year===teamYear)||TEAM_YEARS[0];
+ $("#teamYearTitle").textContent=teamYear;
+ $("#teamChip").textContent=meta.season?`Season ${meta.season} Squads`:"Upcoming Season";
+ if(teamYear===2027){
+  $("#teamSub").textContent="Season 6 teams — tap any team to view its squad.";
+  const list=getTeams(),cats=[...new Set(list.map(t=>t.category||"Teams"))];
+  $("#teamList").innerHTML=cats.map(cat=>`<h3 class="cat">${esc(cat)}</h3><div class="grid">${list.filter(t=>(t.category||"Teams")===cat).map(t=>`<article class="team" tabindex="0" role="button" aria-label="View ${esc(t.name)} squad" onclick="openSquad('${esc(t.slug||"")}','${esc(t.name)}')" onkeydown="if(event.key==='Enter')openSquad('${esc(t.slug||"")}','${esc(t.name)}')">${t.slug?`<img src="${LOGO(t.slug)}" alt="${esc(t.name)} logo" loading="lazy" onerror="this.style.display='none'">`:""}<h3>${esc(t.name)}</h3><p>${esc(t.tagline||"")}</p><span class="view-squad">View squad →</span></article>`).join("")}</div>`).join("");
+  return;
+ }
+ if(!meta.season){$("#teamSub").textContent="Upcoming season teams will appear here.";$("#teamList").innerHTML='<div class="empty">No teams yet for the upcoming season.</div>';return}
+ $("#teamSub").textContent=`Season ${meta.season} teams from the match archive — tap a team for its Season ${meta.season} matches.`;
+ const matches=getSeasonMatches().filter(m=>+m.season===meta.season);
+ const byCat={};
+ matches.forEach(m=>{const c=m.category||"Men";byCat[c]=byCat[c]||new Set();if(m.team1)byCat[c].add(m.team1);if(m.team2)byCat[c].add(m.team2)});
+ const cats=Object.keys(byCat);
+ if(!cats.length){$("#teamList").innerHTML=`<div class="empty">No teams yet for Season ${meta.season}.</div>`;return}
+ $("#teamList").innerHTML=cats.map(cat=>`<h3 class="cat">${esc(cat)}</h3><div class="grid">${[...byCat[cat]].sort().map(n=>`<article class="team" tabindex="0" role="button" onclick="openSeasonTeam(${meta.season},'${esc(cat)}','${esc(n).replace(/'/g,"\'")}')"><h3>${esc(n)}</h3><p>Season ${meta.season} · ${esc(cat)}</p><span class="view-squad">View matches →</span></article>`).join("")}</div>`).join("");
+}
+function openSeasonTeam(season,cat,name){
+ const items=getSeasonMatches().filter(m=>+m.season===season&&(m.category||"Men")===cat&&(m.team1===name||m.team2===name));
+ const box=$("#squadBox"),modal=$("#squadModal");
+ box.innerHTML=`<button class="squad-close" onclick="document.querySelector('#squadModal').hidden=true">Close ✕</button><span class="chip">Season ${season} · ${esc(cat)}</span><h3>${esc(name)}</h3><p class="sub">${items.length} matches in Season ${season}. Squad list for this season is not published yet.</p>${items.map(m=>`<div class="fx"><span class="time">${esc(m.date||"")}</span><span class="code">${esc(m.stage||"League")}</span><span><span class="teams">${esc(m.team1)} ${esc(m.score1||"")} vs ${esc(m.team2)} ${esc(m.score2||"")}</span><br><span class="meta">${esc(m.result||"")}</span></span>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Scorecard →</a>`:"<span></span>"}</div>`).join("")}`;
+ modal.hidden=false;
 }
 function renderSponsors(){
  const list=getSponsors();
@@ -870,6 +986,7 @@ function renderSeasons(){
  const sf=$("#seasonFilters"),cf=$("#seasonCatFilters"),box=$("#seasonMatches"),champ=$("#seasonChamp");
  if(!sf||!box)return;
  const seasons=DATA.seasons?.length?DATA.seasons:[1,2,3,4,5,6];
+ if(seasonSel===7){sf.innerHTML=seasons.map(x=>`<button type="button" data-season="${x}">Season ${x}</button>`).join("")+`<button type="button" class="on">Upcoming</button>`;sf.querySelectorAll("button[data-season]").forEach(b=>b.onclick=()=>{location.hash="#seasons-"+b.dataset.season});cf.innerHTML="";champ.innerHTML="";box.innerHTML='<div class="empty">Upcoming season — fixtures will appear here.</div>';return}
  if(!seasons.includes(seasonSel))seasonSel=seasons.includes(5)?5:seasons[seasons.length-1];
  sf.innerHTML=seasons.map(s=>`<button type="button" data-season="${s}" class="${seasonSel===s?"on":""}">Season ${s}</button>`).join("");
  sf.querySelectorAll("button").forEach(b=>b.onclick=()=>{seasonSel=+b.dataset.season;renderSeasons()});
@@ -891,7 +1008,64 @@ function renderSeasons(){
    ${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Full scorecard on CricHeroes ↗</a>`:""}
   </details></article>`).join("")}</div>`;
 }
-function renderAll(){renderContent();renderFixtures();renderLive();renderTeams();renderNews();renderSponsors();renderPeople();renderGallery();renderSeasons();renderSyndicate();renderAdmin()}
+
+/* photo slideshow: random gallery photos, 3s each */
+let pcTimer=null,pcIdx=0,pcList=[];
+function startSlideshow(){
+ const stage=$("#pcStage");if(!stage)return;
+ const photos=(DATA.media||[]).filter(m=>m.type==="photo"&&m.src);
+ if(!photos.length)return;
+ pcList=photos.map(m=>({src:m.src,cap:(m.caption||"ACPL")+(m.season?" · Season "+m.season:"")}));
+ for(let i=pcList.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pcList[i],pcList[j]]=[pcList[j],pcList[i]]}
+ stage.querySelectorAll("img").forEach(e=>e.remove());
+ const a=document.createElement("img"),b=document.createElement("img");a.alt=b.alt="ACPL gallery photo";
+ stage.prepend(b);stage.prepend(a);
+ const dots=$("#pcDots");dots.innerHTML=pcList.slice(0,8).map(()=>"<i></i>").join("");
+ let cur=a,nxt=b,paused=false;
+ function show(i){
+  const item=pcList[i%pcList.length];nxt.src=item.src;
+  nxt.onload=()=>{cur.classList.remove("on");nxt.classList.add("on");[cur,nxt]=[nxt,cur]};
+  if(nxt.complete&&nxt.naturalWidth){cur.classList.remove("on");nxt.classList.add("on");[cur,nxt]=[nxt,cur]}
+  $("#pcCap").textContent=item.cap;
+  dots.querySelectorAll("i").forEach((d,di)=>d.classList.toggle("on",di===i%8));
+ }
+ show(0);pcIdx=1;
+ clearInterval(pcTimer);
+ pcTimer=setInterval(()=>{if(!paused&&!document.hidden){show(pcIdx);pcIdx++}},3000);
+ const card=$("#photoCard");
+ card.onmouseenter=()=>paused=true;card.onmouseleave=()=>paused=false;
+ card.onclick=()=>{paused=!paused};
+}
+
+/* player reviews & feedback */
+let rvRating=5,rvCache=null;
+function rvStarsHTML(){const el=$("#rvStars");if(!el)return;el.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${i<=rvRating?"on":""}" aria-label="${i} star">★</button>`).join("");el.querySelectorAll("button").forEach(b=>b.onclick=()=>{rvRating=+b.dataset.star;rvStarsHTML()})}
+async function fetchReviews(){
+ if(typeof sb!=="undefined"&&sb){try{const{data,error}=await sb.from("player_reviews").select("id,name,team,rating,message,hidden,created_at").order("created_at",{ascending:false}).limit(100);if(!error)return{rows:data||[],central:true}}catch(e){}}
+ return{rows:JSON.parse(localStorage.getItem("acpl-reviews")||"[]"),central:false};
+}
+async function renderReviews(){
+ rvStarsHTML();
+ const dl=$("#rvTeams");if(dl)dl.innerHTML=getTeams().map(t=>`<option value="${esc(t.name)}">`).join("");
+ const{rows,central}=await fetchReviews();rvCache=rows;
+ const isAdm=window.ACPL_SESSION&&ACPL_SESSION.admin;
+ const visible=rows.filter(r=>isAdm||!r.hidden);
+ $("#reviewGrid").innerHTML=visible.length?visible.map(r=>`<article class="review"><div class="rstars">${"★".repeat(Math.max(1,Math.min(5,r.rating||5)))}${"☆".repeat(5-Math.max(1,Math.min(5,r.rating||5)))}</div><p>“${esc(r.message||"")}”</p><b>${esc(r.name||"Player")}</b>${r.team?` <small>${esc(r.team)}</small>`:""}${r.hidden?' <small>(hidden)</small>':""}${isAdm&&r.id?`<div style="margin-top:10px;display:flex;gap:8px"><button class="btn ghost" type="button" onclick="moderateReview('${r.id}',${r.hidden?"false":"true"})">${r.hidden?"Unhide":"Hide"}</button><button class="btn danger" type="button" onclick="deleteReview('${r.id}')">Delete</button></div>`:""}</article>`).join(""):'<div class="empty">No reviews yet — be the first player to share your ACPL experience.</div>';
+}
+async function moderateReview(id,hide){if(sb){await sb.from("player_reviews").update({hidden:hide}).eq("id",id);renderReviews()}}
+async function deleteReview(id){if(sb&&confirm("Delete this review?")){await sb.from("player_reviews").delete().eq("id",id);renderReviews()}}
+document.addEventListener("submit",async e=>{
+ if(e.target.id!=="reviewForm")return;e.preventDefault();
+ const name=$("#rvName").value.trim(),team=$("#rvTeam").value.trim(),message=$("#rvMsg").value.trim(),st=$("#rvStatus");
+ if(!name||!message)return;
+ st.textContent="Submitting…";
+ let central=false;
+ if(typeof sb!=="undefined"&&sb){try{const{error}=await sb.from("player_reviews").insert({name,team:team||null,rating:rvRating,message});central=!error}catch(err){}}
+ if(!central){const rows=JSON.parse(localStorage.getItem("acpl-reviews")||"[]");rows.unshift({name,team,rating:rvRating,message,created_at:new Date().toISOString()});localStorage.setItem("acpl-reviews",JSON.stringify(rows))}
+ st.textContent=central?"Thank you! Your review is live ★":"Thank you! Your review is saved and shown below ★";
+ e.target.reset();rvRating=5;renderReviews();
+});
+function renderAll(){startSlideshow();renderReviews();renderContent();renderFixtures();renderLive();renderTeams();renderNews();renderSponsors();renderPeople();renderGallery();renderSeasons();renderSyndicate();renderAdmin()}
 renderContent();renderNews();renderTeams();renderPeople();
 /* gallery */
 let galSeason=6;
