@@ -987,7 +987,7 @@ function renderTeams(){
 function openSeasonTeam(season,cat,name){
  const items=getSeasonMatches().filter(m=>+m.season===season&&(m.category||"Men")===cat&&(m.team1===name||m.team2===name));
  const box=$("#squadBox"),modal=$("#squadModal");
- box.innerHTML=`<button class="squad-close" onclick="document.querySelector('#squadModal').hidden=true">Close ✕</button><span class="chip">Season ${season} · ${esc(cat)}</span><h3>${esc(name)}</h3><p class="sub">${items.length} matches in Season ${season}. Squad list for this season is not published yet.</p>${items.map(m=>`<div class="fx"><span class="time">${esc(m.date||"")}</span><span class="code">${esc(m.stage||"League")}</span><span><span class="teams">${esc(m.team1)} ${esc(m.score1||"")} vs ${esc(m.team2)} ${esc(m.score2||"")}</span><br><span class="meta">${esc(m.result||"")}</span></span>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Scorecard →</a>`:"<span></span>"}</div>`).join("")}`;
+ box.innerHTML=`<button class="squad-close" onclick="document.querySelector('#squadModal').hidden=true">Close ✕</button><span class="chip">Season ${season} · ${esc(cat)}</span><h3>${esc(name)}</h3><p class="sub">${items.length} matches in Season ${season}. Squad list for this season is not published yet.</p>${items.map(m=>`<div class="fx"><span class="time">${esc(m.date||"")}</span><span class="code">${esc(m.stage||"League")}</span><span><span class="teams">${esc(m.team1)} ${esc(m.score1||"")} vs ${esc(m.team2)} ${esc(m.score2||"")}</span><br><span class="meta">${esc(m.result||"")}</span></span>${(m.url||m.matchId)?`<a href="${esc(scorecardUrl(m))}" target="_blank" rel="noopener">Scorecard →</a>`:"<span></span>"}</div>`).join("")}`;
  modal.hidden=false;
 }
 function renderSponsors(){
@@ -1025,6 +1025,17 @@ function renderLive(){
 /* ---------- SEASONS page ---------- */
 let seasonSel=5,seasonCat="Men";
 const SEASON_CATS=["Men","Women","Kids"];
+function slugifyCH(x){return String(x||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function scorecardUrl(m){
+ const url=String(m.url||"").trim();
+ const id=String(m.matchId||(url.match(/\/scorecard\/(\d+)/)||[])[1]||"");
+ if(!id)return url;
+ if(/\/scorecard\/\d+\/[^/]+\/[^/]+\/(scorecard|summary)/.test(url))return url;
+ const tour=(DATA.tournaments||[]).find(t=>+t.season===+m.season&&(t.category||"Men")===(m.category||"Men"));
+ const tslug=tour?((String(tour.url||"").match(/\/tournament\/\d+\/([^/]+)/)||[])[1]||""):"";
+ const vs=slugifyCH(m.team1)+"-vs-"+slugifyCH(m.team2);
+ return "https://cricheroes.com/scorecard/"+id+"/"+(tslug||"individual")+"/"+vs+"/scorecard";
+}
 function getSeasonMatches(){return Array.isArray(DATA.seasonMatches)?DATA.seasonMatches:[]}
 function renderSeasons(){
  const sf=$("#seasonFilters"),cf=$("#seasonCatFilters"),box=$("#seasonMatches"),champ=$("#seasonChamp");
@@ -1049,7 +1060,7 @@ function renderSeasons(){
   <div class="match-team"><span>${esc(m.team2||"")}</span><span class="score">${esc(m.score2||"")}</span></div>
   <details><summary>Match details</summary>
    <p class="small">Season ${esc(m.season)} · ${esc(m.category||seasonCat)} · ${esc(m.stage||"League")}<br>${esc(m.date||"")}${m.venue?" · "+esc(m.venue):""}${m.overs?" · "+esc(m.overs)+" overs":""}${m.matchId?"<br>CricHeroes match ID: "+esc(m.matchId):""}</p>
-   ${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Full scorecard on CricHeroes ↗</a>`:""}
+   ${(m.url||m.matchId)?`<a href="${esc(scorecardUrl(m))}" target="_blank" rel="noopener">Full scorecard on CricHeroes ↗</a>`:""}
   </details></article>`).join("")}</div>`;
 }
 
